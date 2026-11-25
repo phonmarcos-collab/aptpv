@@ -1,0 +1,70 @@
+{
+  "name": "aledepov-tpv",
+  "productName": "ALEDEPOV TPV",
+  "version": "1.0.0",
+  "description": "TPV de ALEDEPOV para Windows: abre TPV → Tienda del panel a pantalla completa, imprime tickets sin diálogo y gestiona impresora, cajón, visor y 2º monitor.",
+  "author": "ALEDEPOV",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/config.js",
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "dist:win:linux": "electron-builder --win zip --x64 --publish never --config.win.signAndEditExecutable=false"
+  },
+  "devDependencies": {
+    "electron": "45.3.0",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "es.aledepov.tpv",
+    "productName": "ALEDEPOV TPV",
+    "copyright": "ALEDEPOV",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "ALEDEPOV-TPV-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "ALEDEPOV TPV",
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "language": "3082",
+      "uninstallDisplayName": "ALEDEPOV TPV",
+      "artifactName": "ALEDEPOV-TPV-Setup-${version}.${ext}"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/phonmarcos-collab/aledepov-platform.git"
+  }
+}

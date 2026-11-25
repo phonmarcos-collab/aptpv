@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+    />
+    <title>ALEDEPOV TPV · Sin conexión</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #061326;
+        color: #f4f6fc;
+        font:
+          16px/1.5 "Segoe UI",
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 520px;
+        padding: 32px;
+        border: 1px solid #22406b;
+        border-radius: 10px;
+        background: #0b1d38;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.3rem;
+      }
+      p {
+        margin: 0;
+        color: #a9b6cc;
+      }
+      code {
+        color: #f4f6fc;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      button {
+        padding: 10px 18px;
+        border-radius: 6px;
+        border: 1px solid #22406b;
+        background: #12294d;
+        color: #f4f6fc;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary {
+        background: #12f20a;
+        border-color: #12f20a;
+        color: #061326;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>No se puede conectar con el panel</h1>
+      <p>Dirección: <code id="url"></code></p>
+      <p id="error"></p>
+      <p>Comprueba la conexión a Internet del equipo. Si la dirección no es correcta, cámbiala en la configuración.</p>
+      <div class="actions">
+        <button class="primary" id="retry" type="button">Reintentar</button>
+        <button id="settings" type="button">Configuración de este equipo</button>
+      </div>
+    </main>
+    <script>
+      const q = new URLSearchParams(location.search);
+      document.getElementById("url").textContent = q.get("url") || "";
+      document.getElementById("error").textContent = q.get("error") ? `Detalle: ${q.get("error")}` : "";
+      document.getElementById("retry").addEventListener("click", () => window.aledepovDesktop.retry());
+      document.getElementById("settings").addEventListener("click", () => window.aledepovDesktop.openSettings());
+    </script>
+  </body>
+</html>

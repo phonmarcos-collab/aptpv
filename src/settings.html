@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+    />
+    <title>Configuración de este equipo</title>
+    <style>
+      :root {
+        --bg: #0b1d38;
+        --panel: #12294d;
+        --line: #22406b;
+        --text: #f4f6fc;
+        --muted: #a9b6cc;
+        --green: #12f20a;
+        --danger: #ff8a8a;
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px/1.5 "Segoe UI",
+          system-ui,
+          sans-serif;
+      }
+      h1 {
+        font-size: 1.1rem;
+        margin: 0 0 4px;
+      }
+      p.muted {
+        color: var(--muted);
+        margin: 0 0 14px;
+        font-size: 0.85rem;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      label.check {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+      input[type="url"],
+      select {
+        padding: 8px 10px;
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font: inherit;
+      }
+      .error {
+        color: var(--danger);
+        min-height: 1.2em;
+        margin: 0;
+      }
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      button {
+        padding: 8px 16px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--green);
+        color: #061326;
+        border-color: var(--green);
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 2px;
+      }
+      small {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Configuración de este equipo</h1>
+    <p class="muted" id="version">ALEDEPOV TPV</p>
+    <form id="form">
+      <label for="url"
+        >Dirección del panel
+        <input id="url" type="url" required placeholder="https://panel.aledepov.es" />
+        <small>La que abre el navegador para entrar en el panel de ALEDEPOV.</small>
+      </label>
+      <label for="printer"
+        >Impresora de tickets
+        <select id="printer"></select>
+        <small
+          >Tickets (80 mm) y apertura del cajón. Las facturas A4 y los listados muestran el diálogo de impresión.</small
+        >
+      </label>
+      <label class="check" for="silentPrint"
+        ><input id="silentPrint" type="checkbox" /> Imprimir los tickets sin diálogo</label
+      >
+      <label class="check" for="fullscreen"><input id="fullscreen" type="checkbox" /> Abrir a pantalla completa</label>
+      <label class="check" for="monitorOnSecondScreen"
+        ><input id="monitorOnSecondScreen" type="checkbox" /> Abrir el 2º monitor en la segunda pantalla</label
+      >
+      <p class="error" id="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="cancel">Cancelar</button>
+        <button type="submit" class="primary">Guardar</button>
+      </div>
+    </form>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      window.tpvSettings.load().then(({ config, printers, version }) => {
+        $("version").textContent = `ALEDEPOV TPV ${version}`;
+        $("url").value = config.url;
+        const def = document.createElement("option");
+        def.value = "";
+        def.textContent = "Impresora predeterminada de Windows";
+        $("printer").append(def);
+        for (const p of printers) {
+          const o = document.createElement("option");
+          o.value = p.name;
+          o.textContent = p.label + (p.isDefault ? " (predeterminada)" : "");
+          $("printer").append(o);
+        }
+        $("printer").value = config.printer;
+        $("silentPrint").checked = config.silentPrint;
+        $("fullscreen").checked = config.fullscreen;
+        $("monitorOnSecondScreen").checked = config.monitorOnSecondScreen;
+      });
+      $("cancel").addEventListener("click", () => window.tpvSettings.close());
+      $("form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const r = await window.tpvSettings.save({
+          url: $("url").value,
+          printer: $("printer").value,
+          silentPrint: $("silentPrint").checked,
+          fullscreen: $("fullscreen").checked,
+          monitorOnSecondScreen: $("monitorOnSecondScreen").checked,
+        });
+        if (r.ok) window.tpvSettings.close();
+        else $("error").textContent = r.error;
+      });
+    </script>
+  </body>
+</html>
