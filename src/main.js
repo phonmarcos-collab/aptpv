@@ -41,19 +41,30 @@ function openExternal(url) {
   }
 }
 
+/** Segunda pantalla, si existe y está activado «2º monitor en la segunda pantalla». */
+function secondDisplay() {
+  if (!config.get().monitorOnSecondScreen) return null;
+  const primary = displays.getPrimaryDisplay();
+  return displays.getAllDisplays().find((d) => d.id !== primary.id) ?? null;
+}
+
 /** Solo el panel: cualquier otra dirección se abre fuera (o se bloquea). */
 function guard(wc) {
-  wc.on("will-navigate", (event, url) => {
-    if (sameOrigin(url) || url.startsWith("file://")) return;
+  // Las páginas locales (sin conexión, configuración) se cargan desde aquí con loadFile, no
+  // navegando: el panel nunca puede ir a file:// ni a otro sitio, tampoco por redirección.
+  const keepInPanel = (event, url) => {
+    if (sameOrigin(url)) return;
     event.preventDefault();
     openExternal(url);
-  });
+  };
+  wc.on("will-navigate", keepInPanel);
+  wc.on("will-redirect", keepInPanel);
   wc.setWindowOpenHandler(({ url }) => {
     if (!sameOrigin(url)) {
       openExternal(url);
       return { action: "deny" };
     }
-    const monitor = new URL(url).pathname.startsWith("/tpv/monitor");
+    const monitor = new URL(url).pathname.startsWith("/tpv/monitor") && secondDisplay() !== null;
     return {
       action: "allow",
       overrideBrowserWindowOptions: {
@@ -68,10 +79,11 @@ function guard(wc) {
   wc.on("did-create-window", (child, { url }) => {
     guard(child.webContents);
     if (!new URL(url).pathname.startsWith("/tpv/monitor")) return;
-    // 2º monitor: a la segunda pantalla, a pantalla completa.
-    const primary = displays.getPrimaryDisplay();
-    const second = displays.getAllDisplays().find((d) => d.id !== primary.id);
-    if (second && config.get().monitorOnSecondScreen) child.setBounds(second.bounds);
+    // 2º monitor: a la segunda pantalla, a pantalla completa. Con una sola pantalla (o la
+    // opción desactivada) queda como ventana normal, para no tapar el TPV.
+    const second = secondDisplay();
+    if (!second) return;
+    child.setBounds(second.bounds);
     child.setFullScreen(true);
   });
 }
@@ -131,8 +143,13 @@ function setupSession() {
   });
   ses.setPermissionCheckHandler((_wc, permission, origin) => sameOrigin(origin) && allowedPermissions.has(permission));
   // Impresora, visor y balanza ya emparejados: el permiso se mantiene para el panel.
+  // Solo los dispositivos que el dependiente eligió en la lista (no todos los del equipo): así
+  // la impresora, el visor y la balanza no se confunden entre sí.
   ses.setDevicePermissionHandler(
-    (details) => sameOrigin(details.origin) && ["serial", "usb"].includes(details.deviceType),
+    (details) =>
+      sameOrigin(details.origin) &&
+      (details.deviceType === "serial" || details.deviceType === "usb") &&
+      config.isAllowedDevice(details.deviceType, details.device),
   );
 
   // Selector de puerto serie (Electron no trae el del navegador): lista para elegir.
@@ -152,7 +169,11 @@ function setupSession() {
         cancelId: labels.length,
         noLink: true,
       })
-      .then(({ response }) => callback(response < ports.length ? ports[response].portId : ""));
+      .then(({ response }) => {
+        const port = response < ports.length ? ports[response] : null;
+        if (port) config.allowDevice("serial", port, labels[response]);
+        callback(port ? port.portId : "");
+      });
   });
   ses.on("select-usb-device", (event, details, callback) => {
     event.preventDefault();
@@ -171,27 +192,45 @@ function setupSession() {
         cancelId: labels.length,
         noLink: true,
       })
-      .then(({ response }) => callback(response < devices.length ? devices[response].deviceId : undefined));
+      .then(({ response }) => {
+        const device = response < devices.length ? devices[response] : null;
+        if (device) config.allowDevice("usb", device, labels[response]);
+        callback(device ? device.deviceId : undefined);
+      });
   });
 }
 
 /* ------------------------------------------------------------------------- impresión */
 
-ipcMain.handle("aledepov:print", (event, kind) => {
+ipcMain.handle("aledepov:print", async (event, kind) => {
   if (!sameOrigin(event.sender.getURL())) return { ok: false, reason: "origen no permitido" };
   const c = config.get();
   const ticket = kind === "ticket";
-  return new Promise((resolve) => {
-    event.sender.print(
-      {
-        silent: ticket && c.silentPrint,
-        printBackground: true,
-        ...(ticket && c.printer ? { deviceName: c.printer } : {}),
-        ...(ticket ? { margins: { marginType: "none" } } : {}),
-      },
-      (ok, reason) => resolve({ ok, reason: ok ? null : reason }),
-    );
+  const silent = ticket && c.silentPrint;
+  const print = (opts) =>
+    new Promise((resolve) => event.sender.print(opts, (ok, reason) => resolve({ ok, reason: ok ? null : reason })));
+  const result = await print({
+    silent,
+    printBackground: true,
+    ...(ticket && c.printer ? { deviceName: c.printer } : {}),
+    ...(ticket ? { margins: { marginType: "none" } } : {}),
   });
+  // La impresión sin diálogo falló (impresora apagada, renombrada o sin papel): se avisa y se
+  // ofrece imprimir eligiendo la impresora, para que el ticket no se pierda sin que nadie lo sepa.
+  if (!result.ok && silent && result.reason !== "cancelled") {
+    const owner = BrowserWindow.fromWebContents(event.sender) ?? main;
+    const { response } = await dialog.showMessageBox(owner, {
+      type: "error",
+      title: "No se pudo imprimir",
+      message: "No se pudo imprimir el ticket en la impresora de tickets.",
+      detail: `${result.reason ?? "Error desconocido"}. Revisa que esté encendida y con papel, o elige otra en Configuración de este equipo (Ctrl+Mayús+S).`,
+      buttons: ["Imprimir eligiendo la impresora", "Cancelar"],
+      cancelId: 1,
+      noLink: true,
+    });
+    if (response === 0) return print({ silent: false, printBackground: true });
+  }
+  return result;
 });
 
 /* ------------------------------------------------------------------- configuración */

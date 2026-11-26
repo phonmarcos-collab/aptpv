@@ -9,7 +9,7 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "check": "node --check src/main.js && node --check src/preload.js && node --check src/config.js",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/settings-preload.js && node --check src/config.js",
     "dist:win": "electron-builder --win --x64 --publish never",
     "dist:win:linux": "electron-builder --win zip --x64 --publish never --config.win.signAndEditExecutable=false"
   },
