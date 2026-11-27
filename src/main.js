@@ -120,6 +120,19 @@ function createMain() {
   main.webContents.on("did-fail-load", (_e, code, description, _url, isMainFrame) => {
     if (isMainFrame && code !== -3) showOffline(description);
   });
+  // «Pedir confirmación de cierre» (Opciones → Apariencia): el panel bloquea la descarga y Electron,
+  // sin este manejador, cancelaría el cierre en silencio. Se pregunta con un diálogo nativo.
+  main.webContents.on("will-prevent-unload", (event) => {
+    const choice = dialog.showMessageBoxSync(main, {
+      type: "question",
+      buttons: ["Cerrar", "Cancelar"],
+      defaultId: 1,
+      cancelId: 1,
+      title: "ALEDEPOV TPV",
+      message: "¿Quieres cerrar ALEDEPOV TPV?",
+    });
+    if (choice === 0) event.preventDefault();
+  });
   main.on("closed", () => {
     main = null;
   });
