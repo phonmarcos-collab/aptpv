@@ -66,5 +66,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/phonmarcos-collab/aledepov-platform.git"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }
