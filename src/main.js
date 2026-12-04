@@ -366,7 +366,7 @@ function setupMenu() {
       {
         label: "TPV",
         submenu: [
-          { label: "Ir a la Tienda", accelerator: "Ctrl+Home", click: () => void main?.loadURL(startUrl()) },
+          { label: "Ir al TPV", accelerator: "Ctrl+Home", click: () => void main?.loadURL(startUrl()) },
           { label: "Recargar", accelerator: "F5", click: () => main?.webContents.reload() },
           { label: "Pantalla completa", accelerator: "F11", click: () => main?.setFullScreen(!main.isFullScreen()) },
           { type: "separator" },
