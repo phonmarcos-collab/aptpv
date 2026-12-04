@@ -4,7 +4,7 @@ Aplicación de escritorio que abre **TPV → Tienda** del panel de ALEDEPOV a pa
 
 **Desde la 1.1.0 el TPV solo se usa aquí** (decisión del titular, 2026-12-04): en el navegador, el panel queda para Gestión, Contabilidad y Laboral. La aplicación siempre está conectada al panel; los datos se mantienen en Gestión.
 
-Al abrirla: **pantalla de inicio** mientras conecta y después **Acceso al TPV** (dependiente y contraseña, dados de alta en Laboral → Dependientes del TPV). La primera vez en el PC se inicia sesión en el panel con un usuario. El ✕ cierra la aplicación.
+Al abrirla: **pantalla de inicio** mientras conecta y después **Acceso al TPV** (dependiente y contraseña, dados de alta en Laboral → Dependientes del TPV). La primera vez en el PC se inicia sesión en el panel con un usuario. El ✕ cierra la aplicación. Las **tres rayas** abren «Información» (versión, panel al que conecta, sesión del equipo) y «Servicios» (Configuración de este equipo, Recargar y Comprobar actualizaciones, esta última próximamente).
 
 ## Qué añade frente al navegador
 
