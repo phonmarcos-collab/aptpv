@@ -100,7 +100,7 @@
   </head>
   <body>
     <h1>Configuración de este equipo</h1>
-    <p class="muted" id="version">ALEDEPOV TPV</p>
+    <p class="muted" id="version">APTPV</p>
     <form id="form">
       <label for="url"
         >Dirección del panel
@@ -130,7 +130,7 @@
     <script>
       const $ = (id) => document.getElementById(id);
       window.tpvSettings.load().then(({ config, printers, version }) => {
-        $("version").textContent = `ALEDEPOV TPV ${version}`;
+        $("version").textContent = `APTPV ${version}`;
         $("url").value = config.url;
         const def = document.createElement("option");
         def.value = "";

@@ -1,4 +1,6 @@
-# ALEDEPOV TPV (Windows)
+# APTPV (Windows)
+
+Antes «ALEDEPOV TPV»; desde la 1.2.0 se llama **APTPV** (decisión del titular, 2026-12-04). Al actualizar se sustituye la versión anterior (mismo identificador `es.aledepov.tpv`) y se conservan los datos de `%APPDATA%\ALEDEPOV TPV`.
 
 Aplicación de escritorio que abre **TPV → Tienda** del panel de ALEDEPOV a pantalla completa. Los datos siguen en el servidor: la aplicación no guarda ventas, caja ni clientes en el PC. Decisión técnica en [ADR-007](../../docs/adr/ADR-007-tpv-escritorio-electron.md).
 
@@ -16,9 +18,9 @@ Al abrirla: **pantalla de inicio** mientras conecta y después **Acceso al TPV**
 
 ## Instalar en el PC de la tienda
 
-1. Descarga `ALEDEPOV-TPV-Setup-<versión>.exe` en GitHub, en Actions → «TPV de escritorio (Windows)» → última ejecución → Artifacts. Otra opción es la versión portátil `.zip`: se descomprime y se abre `ALEDEPOV TPV.exe`.
+1. Descarga `APTPV-Setup-<versión>.exe` en GitHub, en Actions → «TPV de escritorio (Windows)» → última ejecución → Artifacts. Otra opción es la versión portátil `.zip`: se descomprime y se abre `APTPV.exe`.
 2. Ejecuta el instalador. Si aparece «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas** (la aplicación aún no está firmada).
-3. Abre **ALEDEPOV TPV** desde el escritorio. La primera vez inicia sesión en el panel, como en el navegador.
+3. Abre **APTPV** desde el escritorio. La primera vez entra el encargado con su usuario y contraseña y pulsa **Dar de alta este equipo** (elige el usuario del TPV, con rol Ventas y sin segundo factor). Desde entonces, al abrir APTPV sale directamente la pantalla **AP** (dependiente y contraseña) y después la apertura de caja. Si el equipo se pierde o lo roban, dalo de baja en el panel web: Configuración → Equipos del TPV.
 4. Pulsa **Ctrl+Mayús+S** (Configuración de este equipo):
    - **Dirección del panel**: `https://panel.aledepov.es`, o la que uses en el navegador.
    - **Impresora de tickets**: la POS-80C.

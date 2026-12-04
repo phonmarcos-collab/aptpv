@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * ALEDEPOV TPV para Windows (Electron). Abre TPV → Tienda del panel de ALEDEPOV a pantalla completa.
+ * APTPV (antes ALEDEPOV TPV) para Windows (Electron). Abre TPV → Tienda del panel de ALEDEPOV a pantalla completa.
  * No guarda datos de negocio en el equipo: todo sigue en el servidor (una sola base de datos).
  *
  * Lo que añade frente al navegador:
@@ -17,6 +17,11 @@
 const path = require("node:path");
 const { app, BrowserWindow, Menu, dialog, ipcMain, screen: displays, session, shell } = require("electron");
 const config = require("./config");
+
+// Desde la 1.2.0 la aplicación se llama APTPV (decisión del titular, 2026-12-04). Los datos de este
+// equipo (configuración, impresora emparejada, credencial del equipo de confianza) siguen en la
+// carpeta de siempre, %APPDATA%\ALEDEPOV TPV: al actualizar no se pierde nada.
+app.setPath("userData", path.join(app.getPath("appData"), "APTPV"));
 
 const ICON = path.join(__dirname, "..", "build", "icon.png");
 const PRELOAD = path.join(__dirname, "preload.js");
@@ -116,7 +121,7 @@ function createSplash() {
     skipTaskbar: false,
     alwaysOnTop: true,
     backgroundColor: "#061326",
-    title: "ALEDEPOV TPV",
+    title: "APTPV",
     icon: ICON,
     show: false,
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, javascript: true },
@@ -157,7 +162,7 @@ function createMain() {
     fullscreen: c.fullscreen,
     autoHideMenuBar: true,
     backgroundColor: "#061326",
-    title: "ALEDEPOV TPV",
+    title: "APTPV",
     icon: ICON,
     show: false,
     webPreferences: {
@@ -183,8 +188,8 @@ function createMain() {
       buttons: ["Cerrar", "Cancelar"],
       defaultId: 1,
       cancelId: 1,
-      title: "ALEDEPOV TPV",
-      message: "¿Quieres cerrar ALEDEPOV TPV?",
+      title: "APTPV",
+      message: "¿Quieres cerrar APTPV?",
     });
     if (choice === 0) event.preventDefault();
   });
