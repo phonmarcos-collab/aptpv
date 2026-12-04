@@ -2,6 +2,10 @@
 
 Aplicación de escritorio que abre **TPV → Tienda** del panel de ALEDEPOV a pantalla completa. Los datos siguen en el servidor: la aplicación no guarda ventas, caja ni clientes en el PC. Decisión técnica en [ADR-007](../../docs/adr/ADR-007-tpv-escritorio-electron.md).
 
+**Desde la 1.1.0 el TPV solo se usa aquí** (decisión del titular, 2026-12-04): en el navegador, el panel queda para Gestión, Contabilidad y Laboral. La aplicación siempre está conectada al panel; los datos se mantienen en Gestión.
+
+Al abrirla: **pantalla de inicio** mientras conecta y después **Acceso al TPV** (dependiente y contraseña, dados de alta en Laboral → Dependientes del TPV). La primera vez en el PC se inicia sesión en el panel con un usuario. El ✕ cierra la aplicación.
+
 ## Qué añade frente al navegador
 
 - **Tickets sin diálogo** por la impresora de tickets elegida. Si el controlador de la POS-80C tiene activado el cajón, «Abrir cajón» lo abre al momento.

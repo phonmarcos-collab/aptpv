@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+    />
+    <title>ALEDEPOV TPV</title>
+    <!--
+      Pantalla de inicio de ALEDEPOV TPV (mientras se conecta con el panel). Misma estructura que la del
+      modelo del titular: logo y nombre, descripción del módulo, estado de carga, versión y derechos, y
+      franja de color a la derecha. Colores de docs/brand (paleta aproximada, pendiente de verificar).
+    -->
+    <style>
+      :root {
+        color-scheme: dark;
+        --azul: #079bfa;
+        --verde: #12f20a;
+        --noche: #061326;
+        --negro: #000000;
+        --blanco: #f4f6fc;
+        --tenue: #9fb0cc;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: var(--noche);
+        color: var(--blanco);
+        font:
+          15px/1.45 "Segoe UI",
+          system-ui,
+          sans-serif;
+        user-select: none;
+        -webkit-app-region: drag;
+      }
+      .splash {
+        display: grid;
+        grid-template-columns: 56% 44%;
+        height: 100%;
+        border: 1px solid #1b3355;
+      }
+      .info {
+        display: flex;
+        flex-direction: column;
+        padding: 56px 48px 36px 56px;
+      }
+      .marca {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .marca img {
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+      }
+      .marca strong {
+        font-size: 28px;
+        letter-spacing: 0.5px;
+      }
+      .modulo {
+        margin: 56px 0 0;
+        font-size: 20px;
+        line-height: 1.4;
+      }
+      .estado {
+        margin-top: auto;
+        margin-bottom: 40px;
+        min-height: 1.5em;
+      }
+      .estado::after {
+        content: "";
+        display: inline-block;
+        width: 1.2em;
+        text-align: left;
+        animation: puntos 1.2s steps(4) infinite;
+      }
+      @keyframes puntos {
+        0% {
+          content: "";
+        }
+        25% {
+          content: ".";
+        }
+        50% {
+          content: "..";
+        }
+        75% {
+          content: "...";
+        }
+      }
+      .legal {
+        font-size: 13px;
+        color: var(--tenue);
+      }
+      .legal b {
+        color: var(--blanco);
+      }
+      .pie {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 28px;
+        font-size: 15px;
+      }
+      .pie .nombre {
+        color: var(--verde);
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+      .pie .sep {
+        width: 1px;
+        height: 26px;
+        background: var(--azul);
+      }
+      .pie .lema {
+        color: var(--azul);
+        font-weight: 600;
+      }
+      /* Franja de color: bloques diagonales con los colores de marca y «TPV» grande. */
+      .franja {
+        position: relative;
+        overflow: hidden;
+        background: var(--negro);
+      }
+      .franja i {
+        position: absolute;
+        display: block;
+      }
+      .franja .b1 {
+        inset: -10% 40% 45% -20%;
+        background: var(--azul);
+        transform: rotate(-8deg);
+      }
+      .franja .b2 {
+        inset: -10% -20% 30% 52%;
+        background: #0b3d6e;
+        transform: rotate(-8deg);
+      }
+      .franja .b3 {
+        inset: 50% 35% -20% -10%;
+        background: var(--verde);
+        transform: rotate(-8deg);
+      }
+      .franja .b4 {
+        inset: 66% -20% -20% 60%;
+        background: var(--azul);
+        transform: rotate(-8deg);
+      }
+      .franja .tpv {
+        position: absolute;
+        right: -14px;
+        bottom: -38px;
+        font:
+          900 190px/1 "Segoe UI",
+          system-ui,
+          sans-serif;
+        letter-spacing: -6px;
+        color: var(--blanco);
+        mix-blend-mode: normal;
+        text-shadow: 0 4px 24px rgb(0 0 0 / 35%);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .estado::after {
+          animation: none;
+          content: "...";
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="splash">
+      <section class="info">
+        <div class="marca">
+          <img src="../build/icon.png" alt="" />
+          <strong>ALEDEPOV TPV</strong>
+        </div>
+        <p class="modulo">
+          Módulo de <b>Terminal Punto de Venta</b><br />
+          para la Gestión de ALEDEPOV
+        </p>
+        <div class="estado" id="estado" role="status" aria-live="polite">Iniciando la aplicación</div>
+        <div class="legal">
+          <b id="version">Versión</b><br />
+          © ALEDEPOV <span id="anio"></span><br />
+          Todos los derechos reservados
+        </div>
+        <div class="pie">
+          <span class="nombre">ALEDEPOV</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span class="lema">Telefonía · Reparación · Gestiones</span>
+        </div>
+      </section>
+      <aside class="franja" aria-hidden="true">
+        <i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i>
+        <span class="tpv">TPV</span>
+      </aside>
+    </div>
+    <script>
+      const q = new URLSearchParams(location.search);
+      const v = q.get("v");
+      document.getElementById("version").textContent = v ? `Versión ${v}` : "Versión";
+      document.getElementById("anio").textContent = String(new Date().getFullYear());
+    </script>
+  </body>
+</html>

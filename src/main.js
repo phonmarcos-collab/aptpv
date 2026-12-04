@@ -94,6 +94,59 @@ function showOffline(reason) {
   });
 }
 
+/* ------------------------------------------------------------- pantalla de inicio */
+
+// Pantalla de inicio (src/splash.html) mientras se conecta con el panel, como la de un programa de
+// escritorio. Se ve al menos SPLASH_MIN_MS y como mucho SPLASH_MAX_MS (si el panel tarda, se muestra
+// la ventana principal igualmente, con su propio estado de carga o la página «Sin conexión»).
+const SPLASH_MIN_MS = 1500;
+const SPLASH_MAX_MS = 15000;
+let splash = null;
+let splashSince = 0;
+
+function createSplash() {
+  splashSince = Date.now();
+  splash = new BrowserWindow({
+    width: 840,
+    height: 600,
+    frame: false,
+    resizable: false,
+    movable: true,
+    center: true,
+    skipTaskbar: false,
+    alwaysOnTop: true,
+    backgroundColor: "#061326",
+    title: "ALEDEPOV TPV",
+    icon: ICON,
+    show: false,
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, javascript: true },
+  });
+  guard(splash.webContents);
+  splash.once("ready-to-show", () => splash?.show());
+  splash.on("closed", () => {
+    splash = null;
+  });
+  void splash.loadFile(path.join(__dirname, "splash.html"), { query: { v: app.getVersion() } });
+  setTimeout(() => revealMain(true), SPLASH_MAX_MS);
+}
+
+function splashStatus(text) {
+  if (!splash || splash.isDestroyed()) return;
+  void splash.webContents
+    .executeJavaScript(`document.getElementById("estado").textContent = ${JSON.stringify(text)};`)
+    .catch(() => {});
+}
+
+function revealMain(force = false) {
+  if (!main || main.isDestroyed()) return;
+  const wait = force ? 0 : Math.max(0, SPLASH_MIN_MS - (Date.now() - splashSince));
+  setTimeout(() => {
+    if (!main || main.isDestroyed()) return;
+    if (!main.isVisible()) main.show();
+    if (splash && !splash.isDestroyed()) splash.close();
+  }, wait);
+}
+
 function createMain() {
   const c = config.get();
   main = new BrowserWindow({
@@ -116,7 +169,9 @@ function createMain() {
     },
   });
   guard(main.webContents);
-  main.once("ready-to-show", () => main.show());
+  main.once("ready-to-show", () => revealMain());
+  main.webContents.once("did-start-loading", () => splashStatus("Conectando con el panel"));
+  main.webContents.once("dom-ready", () => splashStatus("Abriendo el TPV"));
   main.webContents.on("did-fail-load", (_e, code, description, _url, isMainFrame) => {
     if (isMainFrame && code !== -3) showOffline(description);
   });
@@ -338,6 +393,10 @@ function setupMenu() {
 
 /* ------------------------------------------------------------------------- arranque */
 
+// El panel reconoce la aplicación (y no el navegador) por este sufijo del agente de usuario: el TPV
+// solo se abre aquí (decisión del titular, 2026-12-04). No es una credencial: la API autoriza por permisos.
+app.userAgentFallback = `${app.userAgentFallback} ALEDEPOV-TPV/${app.getVersion()}`;
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -354,6 +413,7 @@ if (!app.requestSingleInstanceLock()) {
     app.setAppUserModelId("es.aledepov.tpv");
     setupSession();
     setupMenu();
+    createSplash();
     createMain();
   });
   app.on("window-all-closed", () => app.quit());
