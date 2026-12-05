@@ -1,12 +1,14 @@
 # APTPV (Windows)
 
+> **Repositorio de APTPV** (decisión del titular, 2026-12-05): todo lo del TPV que puede vivir aparte. El panel, la API de ventas y caja y la base de datos siguen en [`phonmarcos-collab/aledepov-platform`](https://github.com/phonmarcos-collab/aledepov-platform) (panel.aledepov): son una sola fuente de verdad compartida por el panel y el TPV (tickets, caja, VERI*FACTU). Memoria completa: [docs/MEMORIA-TPV.md](docs/MEMORIA-TPV.md).
+
 Antes «ALEDEPOV TPV»; desde la 1.2.0 se llama **APTPV** (decisión del titular, 2026-12-04). Al actualizar se sustituye la versión anterior (mismo identificador `es.aledepov.tpv`) y se conservan los datos de `%APPDATA%\ALEDEPOV TPV`.
 
-Aplicación de escritorio que abre **TPV → Tienda** del panel de ALEDEPOV a pantalla completa. Los datos siguen en el servidor: la aplicación no guarda ventas, caja ni clientes en el PC. Decisión técnica en [ADR-007](../../docs/adr/ADR-007-tpv-escritorio-electron.md).
+Aplicación de escritorio que abre **TPV → Tienda** del panel de ALEDEPOV a pantalla completa. Los datos siguen en el servidor: la aplicación no guarda ventas, caja ni clientes en el PC. Decisión técnica en [ADR-007](docs/adr/ADR-007-tpv-escritorio-electron.md).
 
 **Desde la 1.1.0 el TPV solo se usa aquí** (decisión del titular, 2026-12-04): en el navegador, el panel queda para Gestión, Contabilidad y Laboral. La aplicación siempre está conectada al panel; los datos se mantienen en Gestión.
 
-Al abrirla: **pantalla de inicio** mientras conecta y después **Acceso al TPV** (dependiente y contraseña, dados de alta en Laboral → Dependientes del TPV). La primera vez en el PC se inicia sesión en el panel con un usuario. El ✕ cierra la aplicación. Las **tres rayas** abren «Información» (versión, panel al que conecta, sesión del equipo) y «Servicios» (Configuración de este equipo, Recargar y Comprobar actualizaciones, esta última próximamente).
+Al abrirla: **pantalla de inicio** mientras conecta y después **Acceso al TPV** (dependiente y contraseña, dados de alta en Laboral → Dependientes del TPV). La primera vez en el PC se inicia sesión en el panel con un usuario. El ✕ cierra la aplicación. Las **tres rayas** abren «Información» (versión, panel al que conecta, sesión del equipo) y «Servicios» (Configuración de este equipo, Recargar y Comprobar actualizaciones).
 
 ## Qué añade frente al navegador
 
