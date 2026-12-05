@@ -44,3 +44,7 @@ Antes de publicar una versión, sube `version` en `package.json`.
 
 - Recuadro web bajo el teclado del TPV: simyo «Tarifas Móvil» en una vista aislada (sesión propia, sin acceso al panel ni a Node, sin permisos ni descargas, solo `https://*.simyo.es`).
 - Botones minimizar y maximizar/restaurar al lado de ✕ en la barra del TPV.
+
+## 1.4.0
+
+- **Actualización automática**: al abrir, busca e instala sola la versión nueva publicada en `https://<panel>/descargas/aptpv/` (ver `docs/APTPV-ACTUALIZACIONES.md`). Es la última versión que se instala a mano.

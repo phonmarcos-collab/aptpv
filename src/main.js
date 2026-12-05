@@ -35,6 +35,7 @@ app.setPath("userData", path.join(app.getPath("appData"), "APTPV"));
 
 const ICON = path.join(__dirname, "..", "build", "icon.png");
 const PRELOAD = path.join(__dirname, "preload.js");
+const updater = require("./updater");
 let main = null;
 let settings = null;
 
@@ -183,6 +184,17 @@ ipcMain.on("aledepov:window", (event, action) => {
     else if (main.isMaximized()) main.unmaximize();
     else main.maximize();
   }
+});
+
+// «Comprobar actualizaciones» (menú de la pantalla de acceso): busca y descarga en segundo plano;
+// «Reiniciar y actualizar» instala ya la versión descargada.
+ipcMain.handle("aledepov:update:check", (event) => {
+  if (!main || event.sender !== main.webContents || !sameOrigin(event.senderFrame?.url ?? "")) return null;
+  return updater.checkInBackground(config.get().url);
+});
+ipcMain.handle("aledepov:update:install", (event) => {
+  if (!main || event.sender !== main.webContents || !sameOrigin(event.senderFrame?.url ?? "")) return false;
+  return updater.installNow();
 });
 
 function showOffline(reason) {
@@ -517,7 +529,13 @@ if (!app.requestSingleInstanceLock()) {
     setupSession();
     setupMenu();
     createSplash();
-    createMain();
+    // Actualización automática al abrir (ver updater.js): si hay versión nueva se instala y APTPV se
+    // vuelve a abrir; si no (o sin conexión), sigue como siempre.
+    void updater.updateAtStartup(config.get().url, splashStatus).then((installing) => {
+      if (installing) return;
+      createMain();
+      updater.startBackgroundChecks(() => config.get().url);
+    });
   });
   app.on("window-all-closed", () => app.quit());
 }
