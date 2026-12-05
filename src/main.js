@@ -15,7 +15,17 @@
  * Atajos: F5 recarga, F11 pantalla completa, Ctrl+Mayús+S configuración de este equipo.
  */
 const path = require("node:path");
-const { app, BrowserWindow, Menu, dialog, ipcMain, screen: displays, session, shell } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  Menu,
+  WebContentsView,
+  dialog,
+  ipcMain,
+  screen: displays,
+  session,
+  shell,
+} = require("electron");
 const config = require("./config");
 
 // Desde la 1.2.0 la aplicación se llama APTPV (decisión del titular, 2026-12-04). Los datos de este
@@ -92,6 +102,88 @@ function guard(wc) {
     child.setFullScreen(true);
   });
 }
+
+// Recuadro web del TPV (decisión del titular, 2026-12-05): la página «Tarifas Móvil» de simyo bajo el
+// teclado numérico. simyo prohíbe mostrarse dentro de otra página (X-Frame-Options: SAMEORIGIN), así
+// que no es un iframe del panel: es una vista propia de la aplicación, encima del recuadro que el panel
+// reserva. Va aislada: sesión separada (sin cookies del panel), sin preload ni Node, sin permisos ni
+// descargas, y solo navega por https://*.simyo.es (lo demás se abre en el navegador). La dirección es
+// fija aquí: el panel solo indica dónde va el recuadro, nunca qué se carga.
+const WEB_PANEL_URL = "https://www.simyo.es/tarifas-movil.html";
+let webPanel = null;
+
+function webPanelAllowed(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && (u.hostname === "simyo.es" || u.hostname.endsWith(".simyo.es"));
+  } catch {
+    return false;
+  }
+}
+
+function ensureWebPanel() {
+  if (webPanel || !main) return webPanel;
+  const ses = session.fromPartition("persist:web-simyo");
+  ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
+  ses.setPermissionCheckHandler(() => false);
+  ses.on("will-download", (event) => event.preventDefault());
+  webPanel = new WebContentsView({
+    webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false },
+  });
+  const wc = webPanel.webContents;
+  const keepInSimyo = (event, url) => {
+    if (webPanelAllowed(url)) return;
+    event.preventDefault();
+    openExternal(url);
+  };
+  wc.on("will-navigate", keepInSimyo);
+  wc.on("will-redirect", keepInSimyo);
+  wc.setWindowOpenHandler(({ url }) => {
+    if (webPanelAllowed(url)) void wc.loadURL(url);
+    else openExternal(url);
+    return { action: "deny" };
+  });
+  webPanel.setVisible(false);
+  main.contentView.addChildView(webPanel);
+  void wc.loadURL(WEB_PANEL_URL);
+  return webPanel;
+}
+
+function hideWebPanel() {
+  webPanel?.setVisible(false);
+}
+
+ipcMain.on("aledepov:webpanel", (event, rect) => {
+  if (!main || event.sender !== main.webContents || !sameOrigin(event.senderFrame?.url ?? "")) return;
+  if (rect === null || typeof rect !== "object") return hideWebPanel();
+  const nums = [rect.x, rect.y, rect.width, rect.height];
+  if (!nums.every((n) => typeof n === "number" && Number.isFinite(n))) return hideWebPanel();
+  // Coordenadas CSS del panel → píxeles de la ventana (zoom), dentro del área de la ventana.
+  const zoom = main.webContents.getZoomFactor();
+  const [cw, ch] = main.getContentSize();
+  const x = Math.max(0, Math.min(cw, Math.round(rect.x * zoom)));
+  const y = Math.max(0, Math.min(ch, Math.round(rect.y * zoom)));
+  const width = Math.max(0, Math.min(cw - x, Math.round(rect.width * zoom)));
+  const height = Math.max(0, Math.min(ch - y, Math.round(rect.height * zoom)));
+  if (width < 40 || height < 40) return hideWebPanel();
+  const view = ensureWebPanel();
+  if (!view) return;
+  view.setBounds({ x, y, width, height });
+  view.setVisible(true);
+});
+
+// Minimizar y maximizar desde la barra del TPV (decisión del titular, 2026-12-05): APTPV suele ir a
+// pantalla completa, sin los botones de Windows. «Maximizar» alterna entre ventana y maximizada (o
+// pantalla completa → ventana).
+ipcMain.on("aledepov:window", (event, action) => {
+  if (!main || event.sender !== main.webContents || !sameOrigin(event.senderFrame?.url ?? "")) return;
+  if (action === "minimize") main.minimize();
+  else if (action === "maximize") {
+    if (main.isFullScreen()) main.setFullScreen(false);
+    else if (main.isMaximized()) main.unmaximize();
+    else main.maximize();
+  }
+});
 
 function showOffline(reason) {
   void main?.loadFile(path.join(__dirname, "offline.html"), {
@@ -193,8 +285,14 @@ function createMain() {
     });
     if (choice === 0) event.preventDefault();
   });
+  // El recuadro web se oculta al cambiar de página o si el panel se cae; el TPV lo vuelve a pedir.
+  main.webContents.on("did-start-navigation", (details) => {
+    if (details.isMainFrame && !details.isSameDocument) hideWebPanel();
+  });
+  main.webContents.on("render-process-gone", hideWebPanel);
   main.on("closed", () => {
     main = null;
+    webPanel = null;
   });
   void main.loadURL(startUrl());
 }

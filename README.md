@@ -39,3 +39,8 @@ npm run dist:win:linux    # en Linux: solo .zip (el instalador necesita Wine)
 ```
 
 Antes de publicar una versión, sube `version` en `package.json`.
+
+## 1.3.0
+
+- Recuadro web bajo el teclado del TPV: simyo «Tarifas Móvil» en una vista aislada (sesión propia, sin acceso al panel ni a Node, sin permisos ni descargas, solo `https://*.simyo.es`).
+- Botones minimizar y maximizar/restaurar al lado de ✕ en la barra del TPV.
