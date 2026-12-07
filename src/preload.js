@@ -8,6 +8,7 @@
  * - Al terminar se emite «afterprint», como hace el navegador.
  * - windowControl("minimize"|"maximize"): botones de la barra del TPV.
  * - setPrinter({ name, silent }): impresora de tickets configurada en el panel.
+ * - rawPrint(bytes, printerName?): bytes ESC/POS a la impresora de tickets (cajón).
  * - checkUpdates() / installUpdate(): actualización automática (ver updater.js).
  * - webPanel(rect|null): coloca u oculta el recuadro web del TPV (simyo, «Tarifas Móvil»).
  * No se expone nada más al panel.
@@ -27,16 +28,23 @@ contextBridge.exposeInMainWorld("aledepovDesktop", {
       name: p && typeof p.name === "string" ? p.name.slice(0, 200) : "",
       silent: !(p && p.silent === false),
     }),
+  // Envío en crudo (ESC/POS) a la impresora de tickets de Windows: apertura del cajón.
+  rawPrint: (bytes, printerName) =>
+    ipcRenderer.invoke("aledepov:raw", {
+      bytes: Array.from(bytes ?? [], (b) => Number(b)).slice(0, 4096),
+      printerName: typeof printerName === "string" ? printerName.slice(0, 200) : "",
+    }),
   // Actualizaciones: comprobar (y descargar en segundo plano) e instalar ya la descargada.
   checkUpdates: () => ipcRenderer.invoke("aledepov:update:check"),
   installUpdate: () => ipcRenderer.invoke("aledepov:update:install"),
   // Recuadro web del TPV: solo la posición (o null para ocultarlo); la dirección la fija la aplicación.
-  webPanel: (rect) =>
+  webPanel: (rect, site) =>
     ipcRenderer.send(
       "aledepov:webpanel",
       rect && typeof rect === "object"
         ? { x: Number(rect.x), y: Number(rect.y), width: Number(rect.width), height: Number(rect.height) }
         : null,
+      typeof site === "string" ? site : undefined,
     ),
 });
 

@@ -36,6 +36,7 @@ app.setPath("userData", path.join(app.getPath("appData"), "APTPV"));
 const ICON = path.join(__dirname, "..", "build", "icon.png");
 const PRELOAD = path.join(__dirname, "preload.js");
 const updater = require("./updater");
+const rawPrint = require("./raw-print");
 let main = null;
 let settings = null;
 
@@ -110,13 +111,21 @@ function guard(wc) {
 // reserva. Va aislada: sesión separada (sin cookies del panel), sin preload ni Node, sin permisos ni
 // descargas, y solo navega por https://*.simyo.es (lo demás se abre en el navegador). La dirección es
 // fija aquí: el panel solo indica dónde va el recuadro, nunca qué se carga.
-const WEB_PANEL_URL = "https://www.simyo.es/tarifas-movil.html";
+// Ofertas de operadores (decisión del titular, 2026-12-07): pestañas Simyo, O2 y Jazztel. Las
+// direcciones y los dominios son fijos aquí: el panel solo elige cuál de los tres.
+const WEB_SITES = Object.freeze({
+  simyo: { url: "https://www.simyo.es/tarifas-movil.html", domain: "simyo.es" },
+  o2: { url: "https://o2online.es/movil/", domain: "o2online.es" },
+  jazztel: { url: "https://www.jazztel.com/tarifas-movil.html", domain: "jazztel.com" },
+});
 let webPanel = null;
+let webSite = "simyo";
 
 function webPanelAllowed(url) {
   try {
     const u = new URL(url);
-    return u.protocol === "https:" && (u.hostname === "simyo.es" || u.hostname.endsWith(".simyo.es"));
+    const { domain } = WEB_SITES[webSite];
+    return u.protocol === "https:" && (u.hostname === domain || u.hostname.endsWith(`.${domain}`));
   } catch {
     return false;
   }
@@ -146,7 +155,7 @@ function ensureWebPanel() {
   });
   webPanel.setVisible(false);
   main.contentView.addChildView(webPanel);
-  void wc.loadURL(WEB_PANEL_URL);
+  void wc.loadURL(WEB_SITES[webSite].url);
   return webPanel;
 }
 
@@ -154,8 +163,13 @@ function hideWebPanel() {
   webPanel?.setVisible(false);
 }
 
-ipcMain.on("aledepov:webpanel", (event, rect) => {
+ipcMain.on("aledepov:webpanel", (event, rect, site) => {
   if (!main || event.sender !== main.webContents || !sameOrigin(event.senderFrame?.url ?? "")) return;
+  // Pestaña elegida en el panel (Simyo, O2, Jazztel): solo una de las tres conocidas.
+  if (typeof site === "string" && Object.hasOwn(WEB_SITES, site) && site !== webSite) {
+    webSite = site;
+    if (webPanel) void webPanel.webContents.loadURL(WEB_SITES[site].url);
+  }
   if (rect === null || typeof rect !== "object") return hideWebPanel();
   const nums = [rect.x, rect.y, rect.width, rect.height];
   if (!nums.every((n) => typeof n === "number" && Number.isFinite(n))) return hideWebPanel();
@@ -393,6 +407,19 @@ ipcMain.on("aledepov:printer", (event, p) => {
   if (!p || typeof p !== "object") return;
   const name = typeof p.name === "string" ? p.name.trim().slice(0, 200) : "";
   panelPrinter = { name, silent: p.silent !== false };
+});
+
+// Envío en crudo (ESC/POS) a la impresora de tickets de Windows por su cola (modo RAW): abre el cajón
+// con los códigos configurados en el panel aunque el controlador tenga ocupado el USB (raw-print.js).
+ipcMain.handle("aledepov:raw", async (event, req) => {
+  if (!main || event.sender !== main.webContents || !sameOrigin(event.senderFrame?.url ?? "")) {
+    return { ok: false, reason: "origen no permitido" };
+  }
+  const bytes = req && Array.isArray(req.bytes) ? req.bytes : null;
+  if (!rawPrint.validBytes(bytes)) return { ok: false, reason: "Códigos no válidos" };
+  const asked = req && typeof req.printerName === "string" ? req.printerName.trim().slice(0, 200) : "";
+  const name = asked || panelPrinter?.name || config.get().printer;
+  return rawPrint.sendRaw(name, bytes);
 });
 
 ipcMain.handle("aledepov:print", async (event, kind) => {

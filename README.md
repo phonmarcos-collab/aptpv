@@ -59,3 +59,8 @@ Antes de publicar una versión, sube `version` en `package.json`.
 ## 1.4.2
 
 - **La impresora de tickets se configura en el panel** (panel → Configuración → Impresora; decisión del titular, 2026-12-07): nombre de la impresora en Windows e «imprimir sin diálogo», además de papel, imprimir al cobrar, cajón y corte, guardados en el servidor y comunes a todos los equipos. La configuración de este equipo (Ctrl+Mayús+S) queda como reserva si el panel no indica impresora.
+
+## 1.4.3
+
+- **Abrir cajón** con los códigos configurados en el panel (panel → Configuración → Impresora → cajón): se envían en crudo (ESC/POS) a la impresora de tickets de Windows por su cola de impresión, con la API de Windows (`winspool`, desde PowerShell, sin dependencias). Funciona con el controlador de la POS-80C instalado, que tiene ocupado el USB y hacía fallar la conexión directa («USBDevice: Access denied»). También al cobrar en efectivo, según el tipo de cajón del panel.
+- **Ofertas de operadores**: pestañas **Simyo, O2 y Jazztel** sobre el recuadro web del TPV (simyo.es «Tarifas Móvil», o2online.es «Móvil», jazztel.com «Tarifas móvil»). Cada una solo navega por su dominio; las direcciones son fijas en la aplicación.
