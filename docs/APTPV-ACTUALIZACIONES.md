@@ -41,6 +41,10 @@ cerrar APTPV, o antes desde el menú de la pantalla de acceso → «Comprobar ac
 2. **GitHub** → repositorio → *Settings → Secrets and variables → Actions → New repository secret*.
    Crea `APTPV_SSH_HOST`, `APTPV_SSH_KNOWN_HOSTS` y `APTPV_SSH_KEY` con lo que mostró el script.
    - La clave privada va **solo** ahí: nunca en el chat, en el correo ni en Git.
+   - En `APTPV_SSH_KEY` copia la clave **entera**, desde `-----BEGIN OPENSSH PRIVATE KEY-----` hasta
+     `-----END OPENSSH PRIVATE KEY-----`, ambas incluidas. Si al pegarla se juntan las líneas, no
+     importa: la publicación la recompone. Si falta un trozo, falla con «no es una clave válida»: vuelve
+     a ejecutar el script y guarda la clave nueva.
 3. **Actualiza el servidor** con el comando de siempre: Caddy pasa a servir `/descargas/aptpv/`.
 4. **Instala APTPV 1.4.0** en cada equipo, por última vez a mano.
 
