@@ -63,3 +63,4 @@ Antes de publicar una versión, sube `version` en `package.json`.
 ## 1.4.3
 
 - **Abrir cajón** con los códigos configurados en el panel (panel → Configuración → Impresora → cajón): se envían en crudo (ESC/POS) a la impresora de tickets de Windows por su cola de impresión, con la API de Windows (`winspool`, desde PowerShell, sin dependencias). Funciona con el controlador de la POS-80C instalado, que tiene ocupado el USB y hacía fallar la conexión directa («USBDevice: Access denied»). También al cobrar en efectivo, según el tipo de cajón del panel.
+- **Ofertas de operadores**: pestañas **Simyo, O2 y Jazztel** sobre el recuadro web del TPV (simyo.es «Tarifas Móvil», o2online.es «Móvil», jazztel.com «Tarifas móvil»). Cada una solo navega por su dominio; las direcciones son fijas en la aplicación.

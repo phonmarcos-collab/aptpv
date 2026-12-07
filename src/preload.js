@@ -38,12 +38,13 @@ contextBridge.exposeInMainWorld("aledepovDesktop", {
   checkUpdates: () => ipcRenderer.invoke("aledepov:update:check"),
   installUpdate: () => ipcRenderer.invoke("aledepov:update:install"),
   // Recuadro web del TPV: solo la posición (o null para ocultarlo); la dirección la fija la aplicación.
-  webPanel: (rect) =>
+  webPanel: (rect, site) =>
     ipcRenderer.send(
       "aledepov:webpanel",
       rect && typeof rect === "object"
         ? { x: Number(rect.x), y: Number(rect.y), width: Number(rect.width), height: Number(rect.height) }
         : null,
+      typeof site === "string" ? site : undefined,
     ),
 });
 
