@@ -80,7 +80,17 @@ jobs:
           try {
             $key = Join-Path $dir "id"
             $known = Join-Path $dir "known_hosts"
-            [IO.File]::WriteAllText($key, ($env:APTPV_SSH_KEY.Trim() + "`n"))
+            # La clave suele perder sus saltos de línea al copiarla y pegarla en GitHub (una sola línea,
+            # espacios o CRLF): se recompone con el formato de OpenSSH (líneas de 70 caracteres).
+            $raw = $env:APTPV_SSH_KEY -replace "`r", ""
+            $m = [regex]::Match($raw, "-----BEGIN OPENSSH PRIVATE KEY-----(.*?)-----END OPENSSH PRIVATE KEY-----", "Singleline")
+            if (-not $m.Success) {
+              throw "El secreto APTPV_SSH_KEY no es una clave válida: copia desde «-----BEGIN OPENSSH PRIVATE KEY-----» hasta «-----END OPENSSH PRIVATE KEY-----», ambas incluidas (ver docs/APTPV-ACTUALIZACIONES.md)."
+            }
+            $body = $m.Groups[1].Value -replace "\s", ""
+            $lines = for ($i = 0; $i -lt $body.Length; $i += 70) { $body.Substring($i, [Math]::Min(70, $body.Length - $i)) }
+            $pem = "-----BEGIN OPENSSH PRIVATE KEY-----`n" + ($lines -join "`n") + "`n-----END OPENSSH PRIVATE KEY-----`n"
+            [IO.File]::WriteAllText($key, $pem)
             icacls $key /inheritance:r /grant:r "$($env:USERNAME):(R)" | Out-Null
             [IO.File]::WriteAllText($known, ($env:APTPV_SSH_KNOWN_HOSTS.Trim() + "`n"))
             $exe = (Get-ChildItem dist/APTPV-Setup-*.exe | Select-Object -First 1).FullName
