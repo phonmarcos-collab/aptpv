@@ -50,3 +50,8 @@ Antes de publicar una versión, sube `version` en `package.json`.
 ## 1.4.0
 
 - **Actualización automática**: al abrir, busca e instala sola la versión nueva publicada en `https://<panel>/descargas/aptpv/` (ver `docs/APTPV-ACTUALIZACIONES.md`). Es la última versión que se instala a mano.
+
+## 1.4.1
+
+- Icono de la aplicación sin el fondo negro (decisión del titular, 2026-12-07): `build/icon.png` (512 px) generado desde el logo transparente de la guía de marca. Se ve en la pantalla de inicio, la barra de tareas, el acceso directo y el instalador.
+- La sesión ya no se cierra por inactividad: depende del panel (`aledepov-platform`), no de la aplicación.
