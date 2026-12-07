@@ -14,6 +14,9 @@ const { execFile } = require("node:child_process");
 
 const SCRIPT = [
   "$ErrorActionPreference = 'Stop'",
+  "$ProgressPreference = 'SilentlyContinue'",
+  "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
+  "try {",
   "Add-Type -TypeDefinition @'",
   "using System;",
   "using System.Runtime.InteropServices;",
@@ -48,6 +51,11 @@ const SCRIPT = [
   "'@",
   "$bytes = [byte[]]($env:APTPV_RAW_BYTES -split ',' | ForEach-Object { [byte]$_ })",
   "[AptpvRaw]::Send($env:APTPV_RAW_PRINTER, $bytes)",
+  "} catch {",
+  // Solo el mensaje, en texto por la salida normal (los errores de PowerShell salen en CLIXML).
+  "  $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }",
+  "  [Console]::Out.Write('APTPV-ERROR:' + $e.Message); exit 1",
+  "}",
 ].join("\r\n");
 
 const ENCODED = Buffer.from(SCRIPT, "utf16le").toString("base64");
@@ -76,14 +84,12 @@ function sendRaw(printerName, bytes) {
         windowsHide: true,
         env: { ...process.env, APTPV_RAW_PRINTER: printerName, APTPV_RAW_BYTES: bytes.join(",") },
       },
-      (err, _stdout, stderr) => {
+      (err, stdout) => {
         if (!err) return resolve({ ok: true, reason: null });
-        // El mensaje de la excepción de PowerShell, sin el detalle técnico.
-        const msg = String(stderr || err.message)
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .find((l) => /impresora|printer|envío|enviar/i.test(l));
-        resolve({ ok: false, reason: (msg ?? "No se pudo enviar a la impresora").slice(0, 300) });
+        // El script escribe «APTPV-ERROR:<mensaje>»; si no llegó (tiempo agotado…), un aviso general.
+        const m = /APTPV-ERROR:(.*)/s.exec(String(stdout ?? ""));
+        const reason = m ? m[1].trim() : err.killed ? "La impresora no respondió a tiempo" : "No se pudo enviar a la impresora";
+        resolve({ ok: false, reason: reason.slice(0, 300) });
       },
     );
   });
