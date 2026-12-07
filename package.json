@@ -1,7 +1,7 @@
 {
   "name": "aledepov-tpv",
   "productName": "APTPV",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "APTPV, el TPV de ALEDEPOV para Windows: abre TPV → Tienda del panel a pantalla completa, imprime tickets sin diálogo y gestiona impresora, cajón, visor y 2º monitor.",
   "author": "ALEDEPOV",
   "license": "UNLICENSED",
@@ -9,7 +9,7 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "check": "node --check src/main.js && node --check src/updater.js && node --check src/preload.js && node --check src/settings-preload.js && node --check src/config.js",
+    "check": "node --check src/main.js && node --check src/updater.js && node --check src/raw-print.js && node --check src/preload.js && node --check src/settings-preload.js && node --check src/config.js",
     "dist:win": "electron-builder --win --x64 --publish never",
     "dist:win:linux": "electron-builder --win zip --x64 --publish never --config.win.signAndEditExecutable=false"
   },

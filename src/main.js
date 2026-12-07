@@ -36,6 +36,7 @@ app.setPath("userData", path.join(app.getPath("appData"), "APTPV"));
 const ICON = path.join(__dirname, "..", "build", "icon.png");
 const PRELOAD = path.join(__dirname, "preload.js");
 const updater = require("./updater");
+const rawPrint = require("./raw-print");
 let main = null;
 let settings = null;
 
@@ -393,6 +394,19 @@ ipcMain.on("aledepov:printer", (event, p) => {
   if (!p || typeof p !== "object") return;
   const name = typeof p.name === "string" ? p.name.trim().slice(0, 200) : "";
   panelPrinter = { name, silent: p.silent !== false };
+});
+
+// Envío en crudo (ESC/POS) a la impresora de tickets de Windows por su cola (modo RAW): abre el cajón
+// con los códigos configurados en el panel aunque el controlador tenga ocupado el USB (raw-print.js).
+ipcMain.handle("aledepov:raw", async (event, req) => {
+  if (!main || event.sender !== main.webContents || !sameOrigin(event.senderFrame?.url ?? "")) {
+    return { ok: false, reason: "origen no permitido" };
+  }
+  const bytes = req && Array.isArray(req.bytes) ? req.bytes : null;
+  if (!rawPrint.validBytes(bytes)) return { ok: false, reason: "Códigos no válidos" };
+  const asked = req && typeof req.printerName === "string" ? req.printerName.trim().slice(0, 200) : "";
+  const name = asked || panelPrinter?.name || config.get().printer;
+  return rawPrint.sendRaw(name, bytes);
 });
 
 ipcMain.handle("aledepov:print", async (event, kind) => {

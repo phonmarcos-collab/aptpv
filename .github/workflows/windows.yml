@@ -34,6 +34,12 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npm run check
+      # Cajón por la cola de Windows (raw-print.js): el script de PowerShell compila y responde con un
+      # error claro ante una impresora que no existe (en CI no hay impresora real).
+      - name: Prueba del envío RAW a la impresora (cajón)
+        shell: pwsh
+        run: |
+          node -e "require('./src/raw-print').sendRaw('Impresora inexistente APTPV', [27,112,0,25,250]).then((r) => { console.log(JSON.stringify(r)); if (r.ok || !/No existe la impresora/.test(r.reason)) process.exit(1); })"
       # Árbol completo: Electron (lo que va dentro del instalador) es dependencia de desarrollo.
       - name: Auditoría de dependencias (alta/crítica)
         run: npm audit --audit-level high
