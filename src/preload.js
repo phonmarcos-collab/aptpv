@@ -7,6 +7,7 @@
  *   documentos (A4) abre el diálogo de impresión para elegir impresora.
  * - Al terminar se emite «afterprint», como hace el navegador.
  * - windowControl("minimize"|"maximize"): botones de la barra del TPV.
+ * - setPrinter({ name, silent }): impresora de tickets configurada en el panel.
  * - checkUpdates() / installUpdate(): actualización automática (ver updater.js).
  * - webPanel(rect|null): coloca u oculta el recuadro web del TPV (simyo, «Tarifas Móvil»).
  * No se expone nada más al panel.
@@ -19,6 +20,13 @@ contextBridge.exposeInMainWorld("aledepovDesktop", {
   retry: () => ipcRenderer.send("aledepov:retry"),
   // Botones de la barra del TPV: minimizar y maximizar/restaurar la ventana.
   windowControl: (action) => ipcRenderer.send("aledepov:window", action === "minimize" ? "minimize" : "maximize"),
+  // Impresora de tickets configurada en el panel (Configuración → Impresora): nombre en Windows y
+  // si se imprime sin diálogo. Prevalece sobre la configuración de este equipo (Ctrl+Mayús+S).
+  setPrinter: (p) =>
+    ipcRenderer.send("aledepov:printer", {
+      name: p && typeof p.name === "string" ? p.name.slice(0, 200) : "",
+      silent: !(p && p.silent === false),
+    }),
   // Actualizaciones: comprobar (y descargar en segundo plano) e instalar ya la descargada.
   checkUpdates: () => ipcRenderer.invoke("aledepov:update:check"),
   installUpdate: () => ipcRenderer.invoke("aledepov:update:install"),

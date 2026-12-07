@@ -1,7 +1,7 @@
 {
   "name": "aledepov-tpv",
   "productName": "APTPV",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "APTPV, el TPV de ALEDEPOV para Windows: abre TPV → Tienda del panel a pantalla completa, imprime tickets sin diálogo y gestiona impresora, cajón, visor y 2º monitor.",
   "author": "ALEDEPOV",
   "license": "UNLICENSED",
