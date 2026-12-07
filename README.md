@@ -55,3 +55,7 @@ Antes de publicar una versión, sube `version` en `package.json`.
 
 - Icono de la aplicación sin el fondo negro (decisión del titular, 2026-12-07): `build/icon.png` (512 px) generado desde el logo transparente de la guía de marca. Se ve en la pantalla de inicio, la barra de tareas, el acceso directo y el instalador.
 - La sesión ya no se cierra por inactividad: depende del panel (`aledepov-platform`), no de la aplicación.
+
+## 1.4.2
+
+- **La impresora de tickets se configura en el panel** (panel → Configuración → Impresora; decisión del titular, 2026-12-07): nombre de la impresora en Windows e «imprimir sin diálogo», además de papel, imprimir al cobrar, cajón y corte, guardados en el servidor y comunes a todos los equipos. La configuración de este equipo (Ctrl+Mayús+S) queda como reserva si el panel no indica impresora.

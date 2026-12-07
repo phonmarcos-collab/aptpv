@@ -385,17 +385,28 @@ function setupSession() {
 
 /* ------------------------------------------------------------------------- impresión */
 
+// Impresora de tickets configurada en el panel (panel → Configuración → Impresora; decisión del
+// titular, 2026-12-07). Prevalece sobre la de este equipo; vacía = la de este equipo (Ctrl+Mayús+S).
+let panelPrinter = null;
+ipcMain.on("aledepov:printer", (event, p) => {
+  if (!main || event.sender !== main.webContents || !sameOrigin(event.senderFrame?.url ?? "")) return;
+  if (!p || typeof p !== "object") return;
+  const name = typeof p.name === "string" ? p.name.trim().slice(0, 200) : "";
+  panelPrinter = { name, silent: p.silent !== false };
+});
+
 ipcMain.handle("aledepov:print", async (event, kind) => {
   if (!sameOrigin(event.sender.getURL())) return { ok: false, reason: "origen no permitido" };
   const c = config.get();
   const ticket = kind === "ticket";
-  const silent = ticket && c.silentPrint;
+  const printerName = panelPrinter?.name || c.printer;
+  const silent = ticket && (panelPrinter ? panelPrinter.silent : c.silentPrint);
   const print = (opts) =>
     new Promise((resolve) => event.sender.print(opts, (ok, reason) => resolve({ ok, reason: ok ? null : reason })));
   const result = await print({
     silent,
     printBackground: true,
-    ...(ticket && c.printer ? { deviceName: c.printer } : {}),
+    ...(ticket && printerName ? { deviceName: printerName } : {}),
     ...(ticket ? { margins: { marginType: "none" } } : {}),
   });
   // La impresión sin diálogo falló (impresora apagada, renombrada o sin papel): se avisa y se
@@ -406,7 +417,7 @@ ipcMain.handle("aledepov:print", async (event, kind) => {
       type: "error",
       title: "No se pudo imprimir",
       message: "No se pudo imprimir el ticket en la impresora de tickets.",
-      detail: `${result.reason ?? "Error desconocido"}. Revisa que esté encendida y con papel, o elige otra en Configuración de este equipo (Ctrl+Mayús+S).`,
+      detail: `${result.reason ?? "Error desconocido"}. Revisa que esté encendida y con papel, y que el nombre coincida con el de Windows (panel → Configuración → Impresora, o Configuración de este equipo: Ctrl+Mayús+S).`,
       buttons: ["Imprimir eligiendo la impresora", "Cancelar"],
       cancelId: 1,
       noLink: true,
