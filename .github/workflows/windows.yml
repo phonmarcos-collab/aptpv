@@ -54,10 +54,10 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Test-Path dist/latest.yml)) { throw "Falta dist/latest.yml (actualización automática)." }
-          if (-not (Get-ChildItem dist/APTPV-Setup-*.exe.blockmap)) { throw "Falta el blockmap del instalador." }
+          if (-not (Get-ChildItem dist/TPVAP-Setup-*.exe.blockmap)) { throw "Falta el blockmap del instalador." }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: APTPV-windows
+          name: TPVAP-windows
           path: |
             dist/*.exe
             dist/*.zip
@@ -99,7 +99,7 @@ jobs:
             [IO.File]::WriteAllText($key, $pem)
             icacls $key /inheritance:r /grant:r "$($env:USERNAME):(R)" | Out-Null
             [IO.File]::WriteAllText($known, ($env:APTPV_SSH_KNOWN_HOSTS.Trim() + "`n"))
-            $exe = (Get-ChildItem dist/APTPV-Setup-*.exe | Select-Object -First 1).FullName
+            $exe = (Get-ChildItem dist/TPVAP-Setup-*.exe | Select-Object -First 1).FullName
             $batch = Join-Path $dir "sftp.txt"
             @(
               "put `"$exe`"",
@@ -110,7 +110,7 @@ jobs:
             ) | Set-Content -Path $batch
             sftp -b $batch -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known" "aptpv-pub@$($env:APTPV_SSH_HOST)"
             if ($LASTEXITCODE -ne 0) { throw "No se ha podido publicar la actualización (sftp $LASTEXITCODE)." }
-            Write-Host "::notice::APTPV publicado: los equipos se actualizarán al abrir la aplicación."
+            Write-Host "::notice::TPVAP publicado: los equipos se actualizarán al abrir la aplicación."
           } finally {
             Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
           }

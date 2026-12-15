@@ -28,9 +28,9 @@ const {
 } = require("electron");
 const config = require("./config");
 
-// Desde la 1.2.0 la aplicación se llama APTPV (decisión del titular, 2026-12-04). Los datos de este
-// equipo (configuración, impresora emparejada, credencial del equipo de confianza) siguen en la
-// carpeta de siempre, %APPDATA%\ALEDEPOV TPV: al actualizar no se pierde nada.
+// Desde la 1.2.0 la aplicación se llamó APTPV (decisión del titular, 2026-12-04) y desde la 1.5.0 se
+// llama TPVAP (2026-12-15). Los datos de este equipo (configuración, impresora emparejada, credencial
+// del equipo de confianza) siguen en %APPDATA%\APTPV: al cambiar de nombre no se pierde nada.
 app.setPath("userData", path.join(app.getPath("appData"), "APTPV"));
 
 const ICON = path.join(__dirname, "..", "build", "icon.png");
@@ -239,7 +239,7 @@ function createSplash() {
     skipTaskbar: false,
     alwaysOnTop: true,
     backgroundColor: "#061326",
-    title: "APTPV",
+    title: "TPVAP",
     icon: ICON,
     show: false,
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, javascript: true },
@@ -280,7 +280,7 @@ function createMain() {
     fullscreen: c.fullscreen,
     autoHideMenuBar: true,
     backgroundColor: "#061326",
-    title: "APTPV",
+    title: "TPVAP",
     icon: ICON,
     show: false,
     webPreferences: {
@@ -306,8 +306,8 @@ function createMain() {
       buttons: ["Cerrar", "Cancelar"],
       defaultId: 1,
       cancelId: 1,
-      title: "APTPV",
-      message: "¿Quieres cerrar APTPV?",
+      title: "TPVAP",
+      message: "¿Quieres cerrar TPVAP?",
     });
     if (choice === 0) event.preventDefault();
   });
