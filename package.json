@@ -1,8 +1,8 @@
 {
   "name": "aledepov-tpv",
-  "productName": "APTPV",
-  "version": "1.4.3",
-  "description": "APTPV, el TPV de ALEDEPOV para Windows: abre TPV → Tienda del panel a pantalla completa, imprime tickets sin diálogo y gestiona impresora, cajón, visor y 2º monitor.",
+  "productName": "TPVAP",
+  "version": "1.5.0",
+  "description": "TPVAP (antes APTPV), el TPV de ALEDEPOV para Windows: abre TPV → Tienda del panel a pantalla completa, imprime tickets sin diálogo y gestiona impresora, cajón, visor y 2º monitor.",
   "author": "ALEDEPOV",
   "license": "UNLICENSED",
   "private": true,
@@ -19,7 +19,7 @@
   },
   "build": {
     "appId": "es.aledepov.tpv",
-    "productName": "APTPV",
+    "productName": "TPVAP",
     "copyright": "ALEDEPOV",
     "directories": {
       "output": "dist",
@@ -46,7 +46,7 @@
         }
       ],
       "icon": "build/icon.png",
-      "artifactName": "APTPV-${version}-${arch}.${ext}"
+      "artifactName": "TPVAP-${version}-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -54,13 +54,13 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "APTPV",
+      "shortcutName": "TPVAP",
       "installerLanguages": [
         "es_ES"
       ],
       "language": "3082",
-      "uninstallDisplayName": "APTPV",
-      "artifactName": "APTPV-Setup-${version}.${ext}"
+      "uninstallDisplayName": "TPVAP",
+      "artifactName": "TPVAP-Setup-${version}.${ext}"
     },
     "publish": [
       {

@@ -71,8 +71,8 @@ async function updateAtStartup(panelUrl, onStatus) {
     const result = await withTimeout(u.checkForUpdates(), STARTUP_CHECK_MS);
     if (!result?.isUpdateAvailable) return false;
     const version = result.updateInfo.version;
-    onStatus(`Actualizando APTPV a la versión ${version}`);
-    const progress = (p) => onStatus(`Actualizando APTPV a la versión ${version} · ${Math.floor(p.percent)} %`);
+    onStatus(`Actualizando TPVAP a la versión ${version}`);
+    const progress = (p) => onStatus(`Actualizando TPVAP a la versión ${version} · ${Math.floor(p.percent)} %`);
     u.on("download-progress", progress);
     try {
       await withTimeout(u.downloadUpdate(), STARTUP_DOWNLOAD_MS);

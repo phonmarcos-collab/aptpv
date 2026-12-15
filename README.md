@@ -1,4 +1,6 @@
-# APTPV (Windows)
+# TPVAP (Windows) — antes APTPV
+
+> **Nombre:** la aplicación se llama **TPVAP** (decisión del titular, 2026-12-15; antes APTPV y, hasta la 1.2.0, ALEDEPOV TPV). Ventana, pantalla de inicio, configuración, acceso directo, «Aplicaciones instaladas» de Windows e instalador (`TPVAP-Setup-<versión>.exe`) muestran «TPVAP». Por compatibilidad no cambian los identificadores internos: `appId` (las instalaciones de APTPV se actualizan solas a TPVAP), la carpeta de datos `%APPDATA%\APTPV` (configuración, impresora emparejada y credencial del equipo), la marca `ALEDEPOV-TPV/` del agente de usuario, la carpeta de actualizaciones del servidor y los secretos `APTPV_SSH_*`. «APTPV» queda como nombre interno del repositorio.
 
 > **Repositorio de APTPV** (decisión del titular, 2026-12-05): todo lo del TPV que puede vivir aparte. El panel, la API de ventas y caja y la base de datos siguen en [`phonmarcos-collab/aledepov-platform`](https://github.com/phonmarcos-collab/aledepov-platform) (panel.aledepov): son una sola fuente de verdad compartida por el panel y el TPV (tickets, caja, VERI*FACTU). Memoria completa: [docs/MEMORIA-TPV.md](docs/MEMORIA-TPV.md).
 
@@ -20,7 +22,7 @@ Al abrirla: **pantalla de inicio** mientras conecta y después **Acceso al TPV**
 
 ## Instalar en el PC de la tienda
 
-1. Descarga `APTPV-Setup-<versión>.exe` en GitHub, en Actions → «TPV de escritorio (Windows)» → última ejecución → Artifacts. Otra opción es la versión portátil `.zip`: se descomprime y se abre `APTPV.exe`.
+1. Descarga `TPVAP-Setup-<versión>.exe` (hasta la 1.4.3, `APTPV-Setup-<versión>.exe`) en GitHub, en Actions → «TPV de escritorio (Windows)» → última ejecución → Artifacts. Otra opción es la versión portátil `.zip`: se descomprime y se abre `TPVAP.exe`.
 2. Ejecuta el instalador. Si aparece «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas** (la aplicación aún no está firmada).
 3. Abre **APTPV** desde el escritorio. La primera vez entra el encargado con su usuario y contraseña y pulsa **Dar de alta este equipo** (elige el usuario del TPV, con rol Ventas y sin segundo factor). Desde entonces, al abrir APTPV sale directamente la pantalla **AP** (dependiente y contraseña) y después la apertura de caja. Si el equipo se pierde o lo roban, dalo de baja en el panel web: Configuración → Equipos del TPV.
 4. Pulsa **Ctrl+Mayús+S** (Configuración de este equipo):
