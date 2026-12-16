@@ -220,9 +220,9 @@ function showOffline(reason) {
 /* ------------------------------------------------------------- pantalla de inicio */
 
 // Pantalla de inicio (src/splash.html) mientras se conecta con el panel, como la de un programa de
-// escritorio. Se ve al menos SPLASH_MIN_MS y como mucho SPLASH_MAX_MS (si el panel tarda, se muestra
+// escritorio. Se ve al menos SPLASH_MIN_MS (4 s, decisión del titular 2026-12-16: antes pasaba demasiado rápido) y como mucho SPLASH_MAX_MS (si el panel tarda, se muestra
 // la ventana principal igualmente, con su propio estado de carga o la página «Sin conexión»).
-const SPLASH_MIN_MS = 1500;
+const SPLASH_MIN_MS = 4000;
 const SPLASH_MAX_MS = 15000;
 let splash = null;
 let splashSince = 0;
