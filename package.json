@@ -1,7 +1,7 @@
 {
   "name": "aledepov-tpv",
   "productName": "TPVAP",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "TPVAP (antes APTPV), el TPV de ALEDEPOV para Windows: abre TPV → Tienda del panel a pantalla completa, imprime tickets sin diálogo y gestiona impresora, cajón, visor y 2º monitor.",
   "author": "ALEDEPOV",
   "license": "UNLICENSED",
@@ -74,7 +74,10 @@
     "url": "https://github.com/phonmarcos-collab/aledepov-platform.git"
   },
   "overrides": {
-    "tar": "^8.0.2"
+    "tar": "^8.0.2",
+    "electron-updater": {
+      "semver": "^7.8.6"
+    }
   },
   "dependencies": {
     "electron-updater": "6.8.11"
