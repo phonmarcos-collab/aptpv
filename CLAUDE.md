@@ -1,7 +1,7 @@
 # TPVAP — instrucciones para Claude Code
 
 ## Misión
-> **Nombre:** la aplicación se llama **TPVAP** (decisión del titular, 2026-12-15; antes APTPV y, hasta la 1.2.0, ALEDEPOV TPV). Ventana, pantalla de inicio, configuración, acceso directo, «Aplicaciones instaladas» de Windows e instalador (`TPVAP-Setup-<versión>.exe`) muestran «TPVAP». Por compatibilidad no cambian los identificadores internos: `appId` (las instalaciones de APTPV se actualizan solas a TPVAP), la carpeta de datos `%APPDATA%\APTPV` (configuración, impresora emparejada y credencial del equipo), la marca `ALEDEPOV-TPV/` del agente de usuario, la carpeta de actualizaciones del servidor y los secretos `APTPV_SSH_*`. «APTPV» queda como nombre interno del repositorio.
+> **Nombre:** la aplicación se llama **TPVAP** (decisión del titular, 2026-12-15; antes APTPV y, hasta la 1.2.0, ALEDEPOV TPV). Ventana, pantalla de inicio, configuración, acceso directo, «Aplicaciones instaladas» de Windows e instalador (`TPVAP-Setup-<versión>.exe`) muestran «TPVAP». Por compatibilidad no cambian los identificadores internos: `appId` (las instalaciones de APTPV se actualizan solas a TPVAP), la carpeta de datos `%APPDATA%\APTPV` (configuración, impresora emparejada y credencial del equipo), la marca `ALEDEPOV-TPV/` del agente de usuario, la carpeta de actualizaciones del servidor y los secretos `APTPV_SSH_*`. El repositorio se llama `phonmarcos-collab/tpvap` desde el 2026-12-24 (antes `aptpv`; GitHub redirige el nombre antiguo).
 
 Aplicación de escritorio (Electron, Windows) del TPV de ALEDEPOV. Abre el TPV del panel
 (`https://<panel>/tpv/tienda`) y añade lo que el navegador no puede: impresión directa de tickets,

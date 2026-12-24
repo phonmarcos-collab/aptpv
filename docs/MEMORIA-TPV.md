@@ -8,7 +8,7 @@ TPVAP (antes APTPV) es el terminal punto de venta de ALEDEPOV: aplicación de es
 actualización automática) que abre el TPV del panel ALEDEPOV. ALEDEPOV es el programa; PHONMARCOS,
 S.L. es la empresa que lo usa en tienda.
 
-- **Repositorios:** este (`phonmarcos-collab/aptpv`, la aplicación de escritorio) y
+- **Repositorios:** este (`phonmarcos-collab/tpvap`, la aplicación de escritorio) y
   `phonmarcos-collab/aledepov-platform` (pantallas del TPV, API de ventas y caja, base de datos,
   servidor).
 - **Estado:** TPVAP 1.5.2 (20 de diciembre de 2026); en el monorepo, `main` en `761dab6` (PR #222).
