@@ -1,29 +1,29 @@
-# Actualización automática de APTPV
+# Actualización automática de TPVAP
 
 > El script del servidor y la configuración de Caddy viven en `aledepov-platform` (`infra/`), porque son del servidor; los secretos `APTPV_SSH_*` se guardan en **este** repositorio.
 
-Decisión del titular (2026-12-05): **APTPV se actualiza sola**, sin descargar ni instalar versiones
+Decisión del titular (2026-12-05): **TPVAP se actualiza sola**, sin descargar ni instalar versiones
 a mano.
 
 ## Qué se actualiza y cómo
 
 | Cambio | Cómo llega a la tienda |
 |---|---|
-| Pantallas del TPV, botones, impresión, Gestión… (el panel) | Al **actualizar el servidor**. APTPV carga el panel desde el servidor: no hay que reinstalar nada. |
-| La aplicación de escritorio en sí (este repositorio: ventana, recuadro web, impresión directa…) | **Sola, al abrir APTPV** (desde la 1.4.0). |
+| Pantallas del TPV, botones, impresión, Gestión… (el panel) | Al **actualizar el servidor**. TPVAP carga el panel desde el servidor: no hay que reinstalar nada. |
+| La aplicación de escritorio en sí (este repositorio: ventana, recuadro web, impresión directa…) | **Sola, al abrir TPVAP** (desde la 1.4.0). |
 
-Al abrir APTPV, la pantalla de inicio busca una versión nueva en
+Al abrir TPVAP, la pantalla de inicio busca una versión nueva en
 `https://<panel>/descargas/aptpv/latest.yml`. Si la hay:
 
-1. muestra «Actualizando APTPV a la versión X · NN %»;
+1. muestra «Actualizando TPVAP a la versión X · NN %»;
 2. la descarga, la instala en silencio;
-3. y vuelve a abrir APTPV.
+3. y vuelve a abrir TPVAP.
 
 Al arrancar no hay ninguna venta en curso. Sin conexión o sin servidor de actualizaciones, sigue con
 la versión instalada.
 
-Mientras APTPV está abierta, comprueba cada 4 horas y deja la versión descargada. Se instala al
-cerrar APTPV, o antes desde el menú de la pantalla de acceso → «Comprobar actualizaciones» →
+Mientras TPVAP está abierta, comprueba cada 4 horas y deja la versión descargada. Se instala al
+cerrar TPVAP, o antes desde el menú de la pantalla de acceso → «Comprobar actualizaciones» →
 «Reiniciar y actualizar».
 
 > **La 1.4.0 se instala una última vez a mano.** Las versiones anteriores no saben actualizarse
@@ -46,13 +46,13 @@ cerrar APTPV, o antes desde el menú de la pantalla de acceso → «Comprobar ac
      importa: la publicación la recompone. Si falta un trozo, falla con «no es una clave válida»: vuelve
      a ejecutar el script y guarda la clave nueva.
 3. **Actualiza el servidor** con el comando de siempre: Caddy pasa a servir `/descargas/aptpv/`.
-4. **Instala APTPV 1.4.0** en cada equipo, por última vez a mano.
+4. **Instala TPVAP 1.4.0** en cada equipo, por última vez a mano.
 
 Desde entonces, cada cambio de este repositorio que entra en `main` sigue este camino:
 
 1. Se compila en GitHub Actions («TPV de escritorio (Windows)»).
 2. Se publica en el servidor.
-3. Los equipos se actualizan al abrir APTPV.
+3. Los equipos se actualizan al abrir TPVAP.
 
 Para publicar, sube la versión en `package.json`: los equipos solo instalan
 versiones más altas que la suya.

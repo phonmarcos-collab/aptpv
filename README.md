@@ -24,7 +24,7 @@ Al abrirla: **pantalla de inicio** mientras conecta y después **Acceso al TPV**
 
 1. Descarga `TPVAP-Setup-<versión>.exe` (hasta la 1.4.3, `APTPV-Setup-<versión>.exe`) en GitHub, en Actions → «TPV de escritorio (Windows)» → última ejecución → Artifacts. Otra opción es la versión portátil `.zip`: se descomprime y se abre `TPVAP.exe`.
 2. Ejecuta el instalador. Si aparece «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas** (la aplicación aún no está firmada).
-3. Abre **APTPV** desde el escritorio. La primera vez entra el encargado con su usuario y contraseña y pulsa **Dar de alta este equipo** (elige el usuario del TPV, con rol Ventas y sin segundo factor). Desde entonces, al abrir APTPV sale directamente la pantalla **AP** (dependiente y contraseña) y después la apertura de caja. Si el equipo se pierde o lo roban, dalo de baja en el panel web: Configuración → Equipos del TPV.
+3. Abre **TPVAP** desde el escritorio. La primera vez entra el encargado con su usuario y contraseña y pulsa **Dar de alta este equipo** (elige el usuario del TPV, con rol Ventas y sin segundo factor). Desde entonces, al abrir APTPV sale directamente la pantalla **AP** (dependiente y contraseña) y después la apertura de caja. Si el equipo se pierde o lo roban, dalo de baja en el panel web: Configuración → Equipos del TPV.
 4. Pulsa **Ctrl+Mayús+S** (Configuración de este equipo):
    - **Dirección del panel**: `https://panel.aledepov.es`, o la que uses en el navegador.
    - **Impresora de tickets**: la POS-80C.
