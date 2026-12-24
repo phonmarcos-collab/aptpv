@@ -1,19 +1,19 @@
 "use strict";
 
 /**
- * Actualización automática de APTPV (decisión del titular, 2026-12-05): sin descargar ni instalar
+ * Actualización automática de TPVAP (decisión del titular, 2026-12-05): sin descargar ni instalar
  * versiones a mano.
  *
  * - Al abrir la aplicación, la pantalla de inicio busca una versión nueva en el servidor del panel
- *   (`https://<panel>/descargas/aptpv/latest.yml`). Si la hay, la descarga, la instala en silencio y
- *   vuelve a abrir APTPV. Al arrancar no hay ninguna venta en curso.
- * - Mientras está abierta, comprueba cada 4 horas y la deja descargada: se instala al cerrar APTPV.
+ *   (`https://<panel>/descargas/tpvap/latest.yml`; hasta la 1.5.2, /descargas/aptpv/). Si la hay, la descarga, la instala en silencio y
+ *   vuelve a abrir TPVAP. Al arrancar no hay ninguna venta en curso.
+ * - Mientras está abierta, comprueba cada 4 horas y la deja descargada: se instala al cerrar TPVAP.
  * - Sin conexión, sin servidor de actualizaciones o ante cualquier error: sigue con la versión actual.
  *
  * El origen es siempre el panel configurado en este equipo (https obligatorio, ver config.js); el
  * manifiesto lleva la huella SHA-512 del instalador, que electron-updater comprueba antes de instalar.
  * Mientras el instalador no esté firmado con certificado de código, la confianza recae en ese servidor
- * HTTPS (ver docs/APTPV-ACTUALIZACIONES.md).
+ * HTTPS (ver docs/TPVAP-ACTUALIZACIONES.md).
  */
 const { app } = require("electron");
 
@@ -25,7 +25,7 @@ let updater = null;
 let state = { status: "idle", version: null, error: null };
 
 function feedUrl(panelUrl) {
-  return new URL("/descargas/aptpv/", panelUrl).toString();
+  return new URL("/descargas/tpvap/", panelUrl).toString();
 }
 
 function withTimeout(promise, ms) {
@@ -80,7 +80,7 @@ async function updateAtStartup(panelUrl, onStatus) {
       u.off("download-progress", progress);
     }
     onStatus(`Instalando la versión ${version}`);
-    // En silencio y volviendo a abrir APTPV al terminar.
+    // En silencio y volviendo a abrir TPVAP al terminar.
     setImmediate(() => u.quitAndInstall(true, true));
     return true;
   } catch {
@@ -89,7 +89,7 @@ async function updateAtStartup(panelUrl, onStatus) {
   }
 }
 
-/** Mientras está abierta: descarga en segundo plano; se instala al cerrar APTPV. */
+/** Mientras está abierta: descarga en segundo plano; se instala al cerrar TPVAP. */
 async function checkInBackground(panelUrl) {
   const u = getUpdater(panelUrl);
   if (!u) return { status: "dev", version: app.getVersion(), error: null };

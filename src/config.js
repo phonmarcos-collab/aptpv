@@ -2,7 +2,7 @@
 
 /**
  * Configuración de este equipo (no secreta): dirección del servidor, impresora de tickets y
- * preferencias de pantalla. Se guarda en %APPDATA%\ALEDEPOV TPV\config.json. Nunca contiene
+ * preferencias de pantalla. Se guarda en %APPDATA%\TPVAP\config.json. Nunca contiene
  * contraseñas: la sesión la gestiona el panel con sus cookies, como en el navegador.
  */
 const fs = require("node:fs");

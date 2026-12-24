@@ -1,6 +1,6 @@
 # Actualización automática de TPVAP
 
-> El script del servidor y la configuración de Caddy viven en `aledepov-platform` (`infra/`), porque son del servidor; los secretos `APTPV_SSH_*` se guardan en **este** repositorio.
+> El script del servidor y la configuración de Caddy viven en `aledepov-platform` (`infra/`), porque son del servidor; los secretos `TPVAP_SSH_*` se guardan en **este** repositorio.
 
 Decisión del titular (2026-12-05): **TPVAP se actualiza sola**, sin descargar ni instalar versiones
 a mano.
@@ -13,7 +13,7 @@ a mano.
 | La aplicación de escritorio en sí (este repositorio: ventana, recuadro web, impresión directa…) | **Sola, al abrir TPVAP** (desde la 1.4.0). |
 
 Al abrir TPVAP, la pantalla de inicio busca una versión nueva en
-`https://<panel>/descargas/aptpv/latest.yml`. Si la hay:
+`https://<panel>/descargas/tpvap/latest.yml`. Si la hay:
 
 1. muestra «Actualizando TPVAP a la versión X · NN %»;
 2. la descarga, la instala en silencio;
@@ -33,20 +33,39 @@ cerrar TPVAP, o antes desde el menú de la pantalla de acceso → «Comprobar ac
 
 1. **Servidor**, como root:
    ```bash
-   bash /srv/aledepov/aledepov-platform/infra/deploy/actualizaciones-aptpv.sh 194.164.162.248
+   bash /srv/aledepov/aledepov-platform/infra/deploy/actualizaciones-tpvap.sh 194.164.162.248
    ```
-   - Crea `/srv/aledepov/descargas/aptpv` y la cuenta `aptpv-pub`.
+   - Crea `/srv/aledepov/descargas/tpvap` y la cuenta `tpvap-pub` (si existen las antiguas `aptpv` y
+     `aptpv-pub`, las renombra).
    - Esa cuenta solo puede subir archivos a esa carpeta: SFTP encerrado (chroot), sin shell ni reenvíos.
    - Muestra tres valores para el paso 2. La clave privada se borra del servidor.
 2. **GitHub** → repositorio → *Settings → Secrets and variables → Actions → New repository secret*.
-   Crea `APTPV_SSH_HOST`, `APTPV_SSH_KNOWN_HOSTS` y `APTPV_SSH_KEY` con lo que mostró el script.
+   Crea `TPVAP_SSH_HOST`, `TPVAP_SSH_KNOWN_HOSTS` y `TPVAP_SSH_KEY` con lo que mostró el script.
    - La clave privada va **solo** ahí: nunca en el chat, en el correo ni en Git.
-   - En `APTPV_SSH_KEY` copia la clave **entera**, desde `-----BEGIN OPENSSH PRIVATE KEY-----` hasta
+   - En `TPVAP_SSH_KEY` copia la clave **entera**, desde `-----BEGIN OPENSSH PRIVATE KEY-----` hasta
      `-----END OPENSSH PRIVATE KEY-----`, ambas incluidas. Si al pegarla se juntan las líneas, no
      importa: la publicación la recompone. Si falta un trozo, falla con «no es una clave válida»: vuelve
      a ejecutar el script y guarda la clave nueva.
-3. **Actualiza el servidor** con el comando de siempre: Caddy pasa a servir `/descargas/aptpv/`.
+3. **Actualiza el servidor** con el comando de siempre: Caddy pasa a servir `/descargas/tpvap/`.
 4. **Instala TPVAP 1.4.0** en cada equipo, por última vez a mano.
+
+### Cambio de nombre aptpv → tpvap (decisión del titular, 2026-12-24)
+
+Con la puesta en marcha antigua (carpeta `aptpv`, cuenta `aptpv-pub`, secretos `APTPV_SSH_*`), el
+cambio se hace sin cortar las actualizaciones, en este orden (detalle en
+`aledepov-platform/docs/TPVAP-ACTUALIZACIONES.md`):
+
+1. **Servidor**, como root: `bash infra/deploy/actualizaciones-tpvap.sh 194.164.162.248`. Renombra
+   carpeta y cuenta y genera una clave nueva: los `APTPV_SSH_*` dejan de valer.
+2. **GitHub** → este repositorio → *Settings → Secrets and variables → Actions*: crea los tres
+   `TPVAP_SSH_*` y borra los tres `APTPV_SSH_*`.
+3. **Actualiza el servidor** con `bash infra/deploy/actualizar.sh`: sirve `/descargas/tpvap/` y, por
+   compatibilidad, `/descargas/aptpv/`.
+4. **Fusiona la 1.5.3**: se publica sola; los equipos con la 1.5.2 la instalan al abrir y desde ella
+   usan `/descargas/tpvap/` y `%APPDATA%\TPVAP`.
+
+Sin los `TPVAP_SSH_*`, la publicación se salta con un aviso: fusionar antes no rompe nada, solo
+retrasa la 1.5.3.
 
 Desde entonces, cada cambio de este repositorio que entra en `main` sigue este camino:
 
@@ -63,8 +82,8 @@ versiones más altas que la suya.
 - **Integridad.** El manifiesto lleva la huella SHA-512 del instalador; `electron-updater` la
   comprueba antes de instalar.
 - **Firma de código.** El instalador **no está firmado** con certificado de código. Hasta que lo esté,
-  la confianza recae en el servidor HTTPS y en la cuenta `aptpv-pub`. Quien pudiera escribir en
-  `/srv/aledepov/descargas/aptpv` podría repartir un instalador a los equipos.
+  la confianza recae en el servidor HTTPS y en la cuenta `tpvap-pub`. Quien pudiera escribir en
+  `/srv/aledepov/descargas/tpvap` podría repartir un instalador a los equipos.
   - **Recomendado:** certificado de firma de código (OV/EV). Con él se configura `publisherName` y
     `electron-updater` exige la firma.
 - **Mínimo privilegio.** La cuenta de publicación no tiene shell, no sale de su carpeta y no puede leer

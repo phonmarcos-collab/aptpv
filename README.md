@@ -1,8 +1,8 @@
 # TPVAP (Windows) — antes APTPV
 
-> **Nombre:** la aplicación se llama **TPVAP** (decisión del titular, 2026-12-15; antes APTPV y, hasta la 1.2.0, ALEDEPOV TPV). Ventana, pantalla de inicio, configuración, acceso directo, «Aplicaciones instaladas» de Windows e instalador (`TPVAP-Setup-<versión>.exe`) muestran «TPVAP». Por compatibilidad no cambian los identificadores internos: `appId` (las instalaciones de APTPV se actualizan solas a TPVAP), la carpeta de datos `%APPDATA%\APTPV` (configuración, impresora emparejada y credencial del equipo), la marca `ALEDEPOV-TPV/` del agente de usuario, la carpeta de actualizaciones del servidor y los secretos `APTPV_SSH_*`. El repositorio se llama `phonmarcos-collab/tpvap` desde el 2026-12-24 (antes `aptpv`; GitHub redirige el nombre antiguo).
+> **Nombre:** la aplicación se llama **TPVAP** (decisión del titular, 2026-12-15; antes APTPV y, hasta la 1.2.0, ALEDEPOV TPV). Ventana, pantalla de inicio, configuración, acceso directo, «Aplicaciones instaladas» de Windows e instalador (`TPVAP-Setup-<versión>.exe`) muestran «TPVAP». Desde el 2026-12-24 (1.5.3) lo que se llamaba aptpv se llama tpvap: actualizaciones en `/descargas/tpvap/` (el servidor sirve también `/descargas/aptpv/` para la 1.5.2 o anterior), cuenta `tpvap-pub`, secretos `TPVAP_SSH_*` y carpeta de datos `%APPDATA%\TPVAP` (configuración, impresora emparejada y credencial del equipo; la 1.5.3 renombra `%APPDATA%\APTPV` al arrancar). Por compatibilidad no cambian el `appId` `es.aledepov.tpv` (así cada versión se instala sobre la anterior) ni la marca `ALEDEPOV-TPV/` del agente de usuario. El repositorio se llama `phonmarcos-collab/tpvap` desde el 2026-12-24 (antes `aptpv`; GitHub redirige el nombre antiguo).
 
-> **Repositorio de APTPV** (decisión del titular, 2026-12-05): todo lo del TPV que puede vivir aparte. El panel, la API de ventas y caja y la base de datos siguen en [`phonmarcos-collab/aledepov-platform`](https://github.com/phonmarcos-collab/aledepov-platform) (panel.aledepov): son una sola fuente de verdad compartida por el panel y el TPV (tickets, caja, VERI*FACTU). Memoria completa: [docs/MEMORIA-TPV.md](docs/MEMORIA-TPV.md).
+> **Repositorio de TPVAP** (decisión del titular, 2026-12-05): todo lo del TPV que puede vivir aparte. El panel, la API de ventas y caja y la base de datos siguen en [`phonmarcos-collab/aledepov-platform`](https://github.com/phonmarcos-collab/aledepov-platform) (panel.aledepov): son una sola fuente de verdad compartida por el panel y el TPV (tickets, caja, VERI*FACTU). Memoria completa: [docs/MEMORIA-TPV.md](docs/MEMORIA-TPV.md).
 
 Antes «ALEDEPOV TPV»; desde la 1.2.0 se llama **APTPV** (decisión del titular, 2026-12-04). Al actualizar se sustituye la versión anterior (mismo identificador `es.aledepov.tpv`) y se conservan los datos de `%APPDATA%\ALEDEPOV TPV`.
 
@@ -51,7 +51,7 @@ Antes de publicar una versión, sube `version` en `package.json`.
 
 ## 1.4.0
 
-- **Actualización automática**: al abrir, busca e instala sola la versión nueva publicada en `https://<panel>/descargas/aptpv/` (ver `docs/APTPV-ACTUALIZACIONES.md`). Es la última versión que se instala a mano.
+- **Actualización automática**: al abrir, busca e instala sola la versión nueva publicada en `https://<panel>/descargas/tpvap/` (ver `docs/TPVAP-ACTUALIZACIONES.md`). Es la última versión que se instala a mano.
 
 ## 1.4.1
 
