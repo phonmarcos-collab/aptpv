@@ -20,7 +20,7 @@ const SCRIPT = [
   "Add-Type -TypeDefinition @'",
   "using System;",
   "using System.Runtime.InteropServices;",
-  "public static class AptpvRaw {",
+  "public static class TpvapRaw {",
   "  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]",
   "  public class DOCINFO { public string pDocName; public string pOutputFile; public string pDataType; }",
   '  [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)]',
@@ -37,7 +37,7 @@ const SCRIPT = [
   "    IntPtr h;",
   '    if (!OpenPrinter(name, out h, IntPtr.Zero)) throw new Exception("No existe la impresora «" + name + "» en este equipo");',
   "    try {",
-  '      DOCINFO di = new DOCINFO(); di.pDocName = "APTPV"; di.pDataType = "RAW";',
+  '      DOCINFO di = new DOCINFO(); di.pDocName = "TPVAP"; di.pDataType = "RAW";',
   '      if (StartDocPrinter(h, 1, di) == 0) throw new Exception("La impresora no acepta el envío");',
   "      try {",
   "        StartPagePrinter(h);",
@@ -49,12 +49,12 @@ const SCRIPT = [
   "  }",
   "}",
   "'@",
-  "$bytes = [byte[]]($env:APTPV_RAW_BYTES -split ',' | ForEach-Object { [byte]$_ })",
-  "[AptpvRaw]::Send($env:APTPV_RAW_PRINTER, $bytes)",
+  "$bytes = [byte[]]($env:TPVAP_RAW_BYTES -split ',' | ForEach-Object { [byte]$_ })",
+  "[TpvapRaw]::Send($env:TPVAP_RAW_PRINTER, $bytes)",
   "} catch {",
   // Solo el mensaje, en texto por la salida normal (los errores de PowerShell salen en CLIXML).
   "  $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }",
-  "  [Console]::Out.Write('APTPV-ERROR:' + $e.Message); exit 1",
+  "  [Console]::Out.Write('TPVAP-ERROR:' + $e.Message); exit 1",
   "}",
 ].join("\r\n");
 
@@ -82,12 +82,12 @@ function sendRaw(printerName, bytes) {
       {
         timeout: 20_000,
         windowsHide: true,
-        env: { ...process.env, APTPV_RAW_PRINTER: printerName, APTPV_RAW_BYTES: bytes.join(",") },
+        env: { ...process.env, TPVAP_RAW_PRINTER: printerName, TPVAP_RAW_BYTES: bytes.join(",") },
       },
       (err, stdout) => {
         if (!err) return resolve({ ok: true, reason: null });
-        // El script escribe «APTPV-ERROR:<mensaje>»; si no llegó (tiempo agotado…), un aviso general.
-        const m = /APTPV-ERROR:(.*)/s.exec(String(stdout ?? ""));
+        // El script escribe «TPVAP-ERROR:<mensaje>»; si no llegó (tiempo agotado…), un aviso general.
+        const m = /TPVAP-ERROR:(.*)/s.exec(String(stdout ?? ""));
         const reason = m ? m[1].trim() : err.killed ? "La impresora no respondió a tiempo" : "No se pudo enviar a la impresora";
         resolve({ ok: false, reason: reason.slice(0, 300) });
       },

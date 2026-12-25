@@ -1,7 +1,7 @@
 name: TPV de escritorio (Windows)
 
-# Genera el instalador de APTPV en un Windows real (icono incrustado e instalador NSIS) y, en main,
-# publica la actualización automática en el servidor (si existen los secretos APTPV_SSH_*).
+# Genera el instalador de TPVAP en un Windows real (icono incrustado e instalador NSIS) y, en main,
+# publica la actualización automática en el servidor (si existen los secretos TPVAP_SSH_*).
 # Se ejecuta en cada PR y en main (salvo cambios solo de documentación) y a mano (Actions → «TPV de escritorio» → Run
 # workflow). El instalador y la versión portátil quedan como artefacto descargable 30 días.
 on:
@@ -39,7 +39,7 @@ jobs:
       - name: Prueba del envío RAW a la impresora (cajón)
         shell: pwsh
         run: |
-          node -e "require('./src/raw-print').sendRaw('Impresora inexistente APTPV', [27,112,0,25,250]).then((r) => { console.log(JSON.stringify(r)); if (r.ok || !/No existe la impresora/.test(r.reason)) process.exit(1); })"
+          node -e "require('./src/raw-print').sendRaw('Impresora inexistente TPVAP', [27,112,0,25,250]).then((r) => { console.log(JSON.stringify(r)); if (r.ok || !/No existe la impresora/.test(r.reason)) process.exit(1); })"
       # Árbol completo: Electron (lo que va dentro del instalador) es dependencia de desarrollo.
       - name: Auditoría de dependencias (alta/crítica)
         run: npm audit --audit-level high
@@ -48,7 +48,7 @@ jobs:
         env:
           # Sin certificado de firma: Windows SmartScreen avisará la primera vez.
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-      # Actualización automática (APTPV 1.4.0+): el manifiesto latest.yml y el blockmap acompañan
+      # Actualización automática (TPVAP 1.4.0+): el manifiesto latest.yml y el blockmap acompañan
       # al instalador.
       - name: Comprobar el manifiesto de actualización
         shell: pwsh
@@ -65,40 +65,40 @@ jobs:
             dist/latest.yml
           if-no-files-found: error
           retention-days: 30
-      # Publica la versión en https://<panel>/descargas/aptpv/ para que los equipos se actualicen solos
-      # al abrir APTPV. Solo en main y solo si existen los secretos APTPV_SSH_* (cuenta aptpv-pub:
-      # solo SFTP en esa carpeta; ver infra/deploy/actualizaciones-aptpv.sh). latest.yml va el último,
+      # Publica la versión en https://<panel>/descargas/tpvap/ para que los equipos se actualicen solos
+      # al abrir TPVAP. Solo en main y solo si existen los secretos TPVAP_SSH_* (cuenta tpvap-pub:
+      # solo SFTP en esa carpeta; ver infra/deploy/actualizaciones-tpvap.sh). latest.yml va el último,
       # para que ningún equipo vea la versión nueva antes de que esté completa.
       - name: Publicar la actualización en el servidor
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: pwsh
         env:
-          APTPV_SSH_KEY: ${{ secrets.APTPV_SSH_KEY }}
-          APTPV_SSH_HOST: ${{ secrets.APTPV_SSH_HOST }}
-          APTPV_SSH_KNOWN_HOSTS: ${{ secrets.APTPV_SSH_KNOWN_HOSTS }}
+          TPVAP_SSH_KEY: ${{ secrets.TPVAP_SSH_KEY }}
+          TPVAP_SSH_HOST: ${{ secrets.TPVAP_SSH_HOST }}
+          TPVAP_SSH_KNOWN_HOSTS: ${{ secrets.TPVAP_SSH_KNOWN_HOSTS }}
         run: |
-          if (-not $env:APTPV_SSH_KEY -or -not $env:APTPV_SSH_HOST -or -not $env:APTPV_SSH_KNOWN_HOSTS) {
-            Write-Host "::notice::Sin los secretos APTPV_SSH_*: no se publica la actualización automática."
+          if (-not $env:TPVAP_SSH_KEY -or -not $env:TPVAP_SSH_HOST -or -not $env:TPVAP_SSH_KNOWN_HOSTS) {
+            Write-Host "::notice::Sin los secretos TPVAP_SSH_*: no se publica la actualización automática."
             exit 0
           }
-          $dir = Join-Path $env:RUNNER_TEMP "aptpv-ssh"
+          $dir = Join-Path $env:RUNNER_TEMP "tpvap-ssh"
           New-Item -ItemType Directory -Force $dir | Out-Null
           try {
             $key = Join-Path $dir "id"
             $known = Join-Path $dir "known_hosts"
             # La clave suele perder sus saltos de línea al copiarla y pegarla en GitHub (una sola línea,
             # espacios o CRLF): se recompone con el formato de OpenSSH (líneas de 70 caracteres).
-            $raw = $env:APTPV_SSH_KEY -replace "`r", ""
+            $raw = $env:TPVAP_SSH_KEY -replace "`r", ""
             $m = [regex]::Match($raw, "-----BEGIN OPENSSH PRIVATE KEY-----(.*?)-----END OPENSSH PRIVATE KEY-----", "Singleline")
             if (-not $m.Success) {
-              throw "El secreto APTPV_SSH_KEY no es una clave válida: copia desde «-----BEGIN OPENSSH PRIVATE KEY-----» hasta «-----END OPENSSH PRIVATE KEY-----», ambas incluidas (ver docs/APTPV-ACTUALIZACIONES.md)."
+              throw "El secreto TPVAP_SSH_KEY no es una clave válida: copia desde «-----BEGIN OPENSSH PRIVATE KEY-----» hasta «-----END OPENSSH PRIVATE KEY-----», ambas incluidas (ver docs/TPVAP-ACTUALIZACIONES.md)."
             }
             $body = $m.Groups[1].Value -replace "\s", ""
             $lines = for ($i = 0; $i -lt $body.Length; $i += 70) { $body.Substring($i, [Math]::Min(70, $body.Length - $i)) }
             $pem = "-----BEGIN OPENSSH PRIVATE KEY-----`n" + ($lines -join "`n") + "`n-----END OPENSSH PRIVATE KEY-----`n"
             [IO.File]::WriteAllText($key, $pem)
             icacls $key /inheritance:r /grant:r "$($env:USERNAME):(R)" | Out-Null
-            [IO.File]::WriteAllText($known, ($env:APTPV_SSH_KNOWN_HOSTS.Trim() + "`n"))
+            [IO.File]::WriteAllText($known, ($env:TPVAP_SSH_KNOWN_HOSTS.Trim() + "`n"))
             $exe = (Get-ChildItem dist/TPVAP-Setup-*.exe | Select-Object -First 1).FullName
             $batch = Join-Path $dir "sftp.txt"
             @(
@@ -108,7 +108,7 @@ jobs:
               "-rm latest.yml",
               "rename latest.yml.subiendo latest.yml"
             ) | Set-Content -Path $batch
-            sftp -b $batch -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known" "aptpv-pub@$($env:APTPV_SSH_HOST)"
+            sftp -b $batch -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known" "tpvap-pub@$($env:TPVAP_SSH_HOST)"
             if ($LASTEXITCODE -ne 0) { throw "No se ha podido publicar la actualización (sftp $LASTEXITCODE)." }
             Write-Host "::notice::TPVAP publicado: los equipos se actualizarán al abrir la aplicación."
           } finally {

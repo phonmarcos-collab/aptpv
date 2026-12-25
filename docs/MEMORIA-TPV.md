@@ -8,7 +8,7 @@ TPVAP (antes APTPV) es el terminal punto de venta de ALEDEPOV: aplicación de es
 actualización automática) que abre el TPV del panel ALEDEPOV. ALEDEPOV es el programa; PHONMARCOS,
 S.L. es la empresa que lo usa en tienda.
 
-- **Repositorios:** este (`phonmarcos-collab/aptpv`, la aplicación de escritorio) y
+- **Repositorios:** este (`phonmarcos-collab/tpvap`, la aplicación de escritorio) y
   `phonmarcos-collab/aledepov-platform` (pantallas del TPV, API de ventas y caja, base de datos,
   servidor).
 - **Estado:** TPVAP 1.5.2 (20 de diciembre de 2026); en el monorepo, `main` en `761dab6` (PR #222).
@@ -24,7 +24,7 @@ que toca PostgreSQL.
 | Pieza | Dónde | Qué hace |
 | --- | --- | --- |
 | TPVAP (Electron) | este repositorio | Ventana, impresión directa, actualización automática, vista simyo, botones de ventana |
-| Caddy | aledepov-platform `infra/caddy` | HTTPS del panel y `/descargas/aptpv/` (actualizaciones) |
+| Caddy | aledepov-platform `infra/caddy` | HTTPS del panel y `/descargas/tpvap/` (actualizaciones) |
 | Panel Next.js | aledepov-platform `apps/admin` | Pantallas del TPV en `/tpv/tienda` |
 | API NestJS | aledepov-platform `apps/api` | Ventas, caja, catálogo, reservas (`/v1`) |
 | PostgreSQL 17 | aledepov-platform `packages/database` | Fuente de verdad, migraciones 001–103 |
@@ -108,6 +108,7 @@ Del 7 al 20 de diciembre de 2026, el TPV recibió estos PR:
 
 | Versión | Cambios |
 | --- | --- |
+| 1.5.3 | aptpv pasa a tpvap: actualizaciones en `/descargas/tpvap/`, datos en `%APPDATA%\TPVAP` (renombra `%APPDATA%\APTPV`), secretos `TPVAP_SSH_*` |
 | 1.5.2 | semver 7.8.6 en la actualización automática (corrige un ReDoS) |
 | 1.5.1 | La pantalla de inicio se ve al menos 4 segundos |
 | 1.5.0 | Nombre TPVAP (antes APTPV) e instalador `TPVAP-Setup-<versión>.exe`; mismo appId y carpeta `%APPDATA%\APTPV` |
@@ -118,7 +119,7 @@ Del 7 al 20 de diciembre de 2026, el TPV recibió estos PR:
 | 1.3.0 | Recuadro simyo (vista aislada), minimizar y maximizar |
 | 1.2.0 | Nombre APTPV (antes «ALEDEPOV TPV»); datos en `%APPDATA%\ALEDEPOV TPV`, appId `es.aledepov.tpv` |
 
-Actualización y publicación: ver [APTPV-ACTUALIZACIONES.md](APTPV-ACTUALIZACIONES.md).
+Actualización y publicación: ver [TPVAP-ACTUALIZACIONES.md](TPVAP-ACTUALIZACIONES.md).
 
 ## Reglas del titular
 
@@ -133,7 +134,7 @@ Actualización y publicación: ver [APTPV-ACTUALIZACIONES.md](APTPV-ACTUALIZACIO
 
 ## Pendientes
 
-- [ ] Actualizar el servidor; ejecutar `actualizaciones-aptpv.sh`; guardar los secretos `APTPV_SSH_*`
+- [ ] Actualizar el servidor; ejecutar `actualizaciones-tpvap.sh`; guardar los secretos `TPVAP_SSH_*`
       (en este repositorio); instalar la 1.4.0.
 - [ ] Fase 2: llevar las pantallas del TPV a este repositorio como aplicación propia (decisión pendiente).
 - [x] Talla y Color y Albarán (#187, #196).

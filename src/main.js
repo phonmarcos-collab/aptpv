@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * APTPV (antes ALEDEPOV TPV) para Windows (Electron). Abre TPV → Tienda del panel de ALEDEPOV a pantalla completa.
+ * TPVAP (antes APTPV y ALEDEPOV TPV) para Windows (Electron). Abre TPV → Tienda del panel de ALEDEPOV a pantalla completa.
  * No guarda datos de negocio en el equipo: todo sigue en el servidor (una sola base de datos).
  *
  * Lo que añade frente al navegador:
@@ -14,6 +14,7 @@
  *
  * Atajos: F5 recarga, F11 pantalla completa, Ctrl+Mayús+S configuración de este equipo.
  */
+const fs = require("node:fs");
 const path = require("node:path");
 const {
   app,
@@ -28,10 +29,25 @@ const {
 } = require("electron");
 const config = require("./config");
 
-// Desde la 1.2.0 la aplicación se llamó APTPV (decisión del titular, 2026-12-04) y desde la 1.5.0 se
-// llama TPVAP (2026-12-15). Los datos de este equipo (configuración, impresora emparejada, credencial
-// del equipo de confianza) siguen en %APPDATA%\APTPV: al cambiar de nombre no se pierde nada.
-app.setPath("userData", path.join(app.getPath("appData"), "APTPV"));
+// Datos de este equipo (configuración, impresora emparejada, credencial del equipo de confianza):
+// %APPDATA%\TPVAP desde la 1.5.3 (decisión del titular, 2026-12-24: aptpv pasa a tpvap). Hasta la
+// 1.5.2 estaban en %APPDATA%\APTPV: la primera vez se renombra la carpeta, antes de que Electron
+// abra nada en ella, y no se pierde nada. Si no se puede renombrar (abierta por otro proceso,
+// permisos…), se sigue usando la antigua y se reintenta en el próximo arranque.
+function dataDir() {
+  const base = app.getPath("appData");
+  const dir = path.join(base, "TPVAP");
+  const old = path.join(base, "APTPV");
+  if (!fs.existsSync(dir) && fs.existsSync(old)) {
+    try {
+      fs.renameSync(old, dir);
+    } catch {
+      return old;
+    }
+  }
+  return dir;
+}
+app.setPath("userData", dataDir());
 
 const ICON = path.join(__dirname, "..", "build", "icon.png");
 const PRELOAD = path.join(__dirname, "preload.js");
@@ -187,7 +203,7 @@ ipcMain.on("aledepov:webpanel", (event, rect, site) => {
   view.setVisible(true);
 });
 
-// Minimizar y maximizar desde la barra del TPV (decisión del titular, 2026-12-05): APTPV suele ir a
+// Minimizar y maximizar desde la barra del TPV (decisión del titular, 2026-12-05): TPVAP suele ir a
 // pantalla completa, sin los botones de Windows. «Maximizar» alterna entre ventana y maximizada (o
 // pantalla completa → ventana).
 ipcMain.on("aledepov:window", (event, action) => {
@@ -567,7 +583,7 @@ if (!app.requestSingleInstanceLock()) {
     setupSession();
     setupMenu();
     createSplash();
-    // Actualización automática al abrir (ver updater.js): si hay versión nueva se instala y APTPV se
+    // Actualización automática al abrir (ver updater.js): si hay versión nueva se instala y TPVAP se
     // vuelve a abrir; si no (o sin conexión), sigue como siempre.
     void updater.updateAtStartup(config.get().url, splashStatus).then((installing) => {
       if (installing) return;

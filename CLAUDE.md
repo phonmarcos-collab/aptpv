@@ -1,7 +1,7 @@
 # TPVAP — instrucciones para Claude Code
 
 ## Misión
-> **Nombre:** la aplicación se llama **TPVAP** (decisión del titular, 2026-12-15; antes APTPV y, hasta la 1.2.0, ALEDEPOV TPV). Ventana, pantalla de inicio, configuración, acceso directo, «Aplicaciones instaladas» de Windows e instalador (`TPVAP-Setup-<versión>.exe`) muestran «TPVAP». Por compatibilidad no cambian los identificadores internos: `appId` (las instalaciones de APTPV se actualizan solas a TPVAP), la carpeta de datos `%APPDATA%\APTPV` (configuración, impresora emparejada y credencial del equipo), la marca `ALEDEPOV-TPV/` del agente de usuario, la carpeta de actualizaciones del servidor y los secretos `APTPV_SSH_*`. «APTPV» queda como nombre interno del repositorio.
+> **Nombre:** la aplicación se llama **TPVAP** (decisión del titular, 2026-12-15; antes APTPV y, hasta la 1.2.0, ALEDEPOV TPV). Ventana, pantalla de inicio, configuración, acceso directo, «Aplicaciones instaladas» de Windows e instalador (`TPVAP-Setup-<versión>.exe`) muestran «TPVAP». Desde el 2026-12-24 (1.5.3) lo que se llamaba aptpv se llama tpvap: actualizaciones en `/descargas/tpvap/` (el servidor sirve también `/descargas/aptpv/` para la 1.5.2 o anterior), cuenta `tpvap-pub`, secretos `TPVAP_SSH_*` y carpeta de datos `%APPDATA%\TPVAP` (configuración, impresora emparejada y credencial del equipo; la 1.5.3 renombra `%APPDATA%\APTPV` al arrancar). Por compatibilidad no cambian el `appId` `es.aledepov.tpv` (así cada versión se instala sobre la anterior) ni la marca `ALEDEPOV-TPV/` del agente de usuario. El repositorio se llama `phonmarcos-collab/tpvap` desde el 2026-12-24 (antes `aptpv`; GitHub redirige el nombre antiguo).
 
 Aplicación de escritorio (Electron, Windows) del TPV de ALEDEPOV. Abre el TPV del panel
 (`https://<panel>/tpv/tienda`) y añade lo que el navegador no puede: impresión directa de tickets,
@@ -29,4 +29,4 @@ puerto serie/USB, 2.º monitor, vista aislada de simyo, botones de ventana y act
 ## Comandos
 - `npm ci` · `npm run check` · `npm audit --audit-level high`
 - Instalador: lo genera GitHub Actions («TPV de escritorio (Windows)»); en `main` se publica solo si
-  existen los secretos `APTPV_SSH_*` (ver `docs/APTPV-ACTUALIZACIONES.md`).
+  existen los secretos `TPVAP_SSH_*` (ver `docs/TPVAP-ACTUALIZACIONES.md`).
